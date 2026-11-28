@@ -1,15 +1,17 @@
 {
   "name": "e2e",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright end-to-end walk of the MegaJusto web app",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node flow.mjs",
+    "test:local": "MODE=local node flow.mjs",
+    "test:program": "MODE=program node flow.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "playwright-core": "^1.65.1"
   }
