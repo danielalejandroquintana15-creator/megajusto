@@ -42,7 +42,7 @@ export interface UserSigner {
 export async function confirm(sig: string) {
   const bh = await connection.getLatestBlockhash('confirmed')
   const r = await connection.confirmTransaction({ signature: sig, ...bh }, 'confirmed')
-  if (r.value.err) throw new Error('Transacción fallida: ' + JSON.stringify(r.value.err))
+  if (r.value.err) throw new Error('Transaction failed: ' + JSON.stringify(r.value.err))
 }
 
 export async function sendWithKeypairs(ixs: TransactionInstruction[], feePayer: Keypair, extra: Keypair[] = []) {
@@ -53,7 +53,7 @@ export async function sendWithKeypairs(ixs: TransactionInstruction[], feePayer: 
   tx.sign(feePayer, ...extra)
   const sig = await connection.sendRawTransaction(tx.serialize())
   const r = await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed')
-  if (r.value.err) throw new Error('Transacción fallida: ' + JSON.stringify(r.value.err))
+  if (r.value.err) throw new Error('Transaction failed: ' + JSON.stringify(r.value.err))
   return sig
 }
 
@@ -97,12 +97,12 @@ export async function tryAirdrop(pk: PublicKey, sol = 1): Promise<{ ok: boolean;
   try {
     const sig = await connection.requestAirdrop(pk, sol * LAMPORTS_PER_SOL)
     await confirm(sig)
-    return { ok: true, msg: `Recibiste ${sol} SOL de prueba` }
+    return { ok: true, msg: `You received ${sol} test SOL` }
   } catch (e) {
     const s = String((e as Error)?.message ?? e)
-    if (s.includes('410') || /faucet is closed/i.test(s)) return { ok: false, msg: 'El faucet RPC de devnet está cerrado. Pide SOL de prueba en faucet.solana.com o usa la simulación local.' }
-    if (/429|rate/i.test(s)) return { ok: false, msg: 'Límite de airdrop alcanzado. Intenta en unos minutos, usa faucet.solana.com o la simulación local.' }
-    return { ok: false, msg: 'No se pudo obtener SOL de prueba: ' + s.slice(0, 120) }
+    if (s.includes('410') || /faucet is closed/i.test(s)) return { ok: false, msg: 'The devnet RPC faucet is closed. Request test SOL at faucet.solana.com or use the local simulation.' }
+    if (/429|rate/i.test(s)) return { ok: false, msg: 'Airdrop limit reached. Try again in a few minutes, use faucet.solana.com, or use the local simulation.' }
+    return { ok: false, msg: 'Could not get test SOL: ' + s.slice(0, 120) }
   }
 }
 
@@ -138,7 +138,7 @@ async function refundSession(session: Keypair, to: PublicKey): Promise<Receipt |
   const fee = 5000
   if (bal <= fee) return null
   const sig = await sendWithKeypairs([SystemProgram.transfer({ fromPubkey: session.publicKey, toPubkey: to, lamports: bal - fee })], session)
-  return { id: rid(), sig, kind: 'retiro', label: 'Devolución del fondo de comisiones de red', lamports: bal - fee, time: Date.now(), simulated: false, feeRefund: true }
+  return { id: rid(), sig, kind: 'retiro', label: 'Refund of the network-fee fund', lamports: bal - fee, time: Date.now(), simulated: false, feeRefund: true }
 }
 
 // =============== 1) Programa Anchor real ===============
@@ -160,24 +160,24 @@ export function programBackend(user: UserSigner): Backend {
       }
       if (p.depositLamports > 0) ixs.push(ixDeposit(user.publicKey, p.depositLamports))
       const sig = await user.send(new Transaction().add(...ixs))
-      return [{ id: rid(), sig, kind: 'apertura', label: existing ? 'Bóveda reabierta + depósito + topes' : 'Bóveda creada + depósito + topes', lamports: p.depositLamports, time: Date.now(), simulated: false }]
+      return [{ id: rid(), sig, kind: 'apertura', label: existing ? 'Vault reopened + deposit + caps' : 'Vault created + deposit + caps', lamports: p.depositLamports, time: Date.now(), simulated: false }]
     }),
     charge: (lamports, blocks) => wrap(async () => {
       const sig = await sendWithKeypairs([ixCharge(session.publicKey, user.publicKey, TREASURY, lamports, blocks, BLOCK_MB)], session)
-      return { id: rid(), sig, kind: 'cobro', label: `Micropago: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: false }
+      return { id: rid(), sig, kind: 'cobro', label: `Micropayment: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: false }
     }),
     setCaps: (capTotal, dailyCap) => wrap(async () => {
       const sig = await user.send(new Transaction().add(ixSetCaps(user.publicKey, capTotal, dailyCap)))
-      return { id: rid(), sig, kind: 'tope', label: 'Tope actualizado (autorizado por ti)', lamports: 0, time: Date.now(), simulated: false }
+      return { id: rid(), sig, kind: 'tope', label: 'Cap updated (authorized by you)', lamports: 0, time: Date.now(), simulated: false }
     }),
     deposit: (lamports) => wrap(async () => {
       const sig = await user.send(new Transaction().add(ixDeposit(user.publicKey, lamports)))
-      return { id: rid(), sig, kind: 'deposito', label: 'Recarga de saldo', lamports, time: Date.now(), simulated: false }
+      return { id: rid(), sig, kind: 'deposito', label: 'Balance top-up', lamports, time: Date.now(), simulated: false }
     }),
     withdrawAll: () => wrap(async () => {
       const st = await this_state()
       const sig = await user.send(new Transaction().add(ixCloseVault(user.publicKey)))
-      const out: Receipt[] = [{ id: rid(), sig, kind: 'retiro', label: 'Retiro total del saldo no usado (bóveda cerrada)', lamports: st.availableLamports, time: Date.now(), simulated: false }]
+      const out: Receipt[] = [{ id: rid(), sig, kind: 'retiro', label: 'Full withdrawal of unused balance (vault closed)', lamports: st.availableLamports, time: Date.now(), simulated: false }]
       try { const r = await refundSession(session, user.publicKey); if (r) out.push(r) } catch { /* no crítico */ }
       return out
     }),
@@ -204,9 +204,9 @@ function clientCaps(storeKey: string) {
     check(lamports: number) {
       const s = load()
       if (s.day !== today()) { s.day = today(); s.spentToday = 0 }
-      if (s.spentTotal + lamports > s.capTotal) throw new Error('Se alcanzó el tope total del viaje')
-      if (s.dailyCap && s.spentToday + lamports > s.dailyCap) throw new Error('Se alcanzó el tope diario')
-      if (lamports > s.balance) throw new Error('Saldo insuficiente en la bóveda')
+      if (s.spentTotal + lamports > s.capTotal) throw new Error('Total trip cap reached')
+      if (s.dailyCap && s.spentToday + lamports > s.dailyCap) throw new Error('Daily cap reached')
+      if (lamports > s.balance) throw new Error('Insufficient balance in the vault')
       return s
     },
   }
@@ -225,29 +225,29 @@ export function escrowBackend(user: UserSigner): Backend {
       const ixs = [...(await treasuryTopUpIx(user.publicKey)), SystemProgram.transfer({ fromPubkey: user.publicKey, toPubkey: session.publicKey, lamports: p.depositLamports + SESSION_FEE_BUDGET_LAMPORTS })]
       const sig = await user.send(new Transaction().add(...ixs)).catch((e) => { throw new Error(programErrorMessage(e)) })
       s.balance += p.depositLamports; caps.save(s)
-      return [{ id: rid(), sig, kind: 'apertura', label: 'Depósito al escrow (transferencia real) + topes en app', lamports: p.depositLamports, time: Date.now(), simulated: false }]
+      return [{ id: rid(), sig, kind: 'apertura', label: 'Escrow deposit (real transfer) + caps in app', lamports: p.depositLamports, time: Date.now(), simulated: false }]
     },
     async charge(lamports, blocks) {
       const s = caps.check(lamports)
       const sig = await sendWithKeypairs([SystemProgram.transfer({ fromPubkey: session.publicKey, toPubkey: TREASURY, lamports })], session)
       s.spentTotal += lamports; s.spentToday += lamports; s.balance -= lamports; s.blocksCharged += blocks; caps.save(s)
-      return { id: rid(), sig, kind: 'cobro', label: `Micropago: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: false }
+      return { id: rid(), sig, kind: 'cobro', label: `Micropayment: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: false }
     },
     async setCaps(capTotal, dailyCap) {
       const s = caps.load(); s.capTotal = capTotal; s.dailyCap = dailyCap; caps.save(s)
-      return { id: rid(), sig: null, kind: 'tope', label: 'Tope actualizado (solo en la app)', lamports: 0, time: Date.now(), simulated: true }
+      return { id: rid(), sig: null, kind: 'tope', label: 'Cap updated (app only)', lamports: 0, time: Date.now(), simulated: true }
     },
     async deposit(lamports) {
       const sig = await user.send(new Transaction().add(SystemProgram.transfer({ fromPubkey: user.publicKey, toPubkey: session.publicKey, lamports })))
       const s = caps.load(); s.balance += lamports; caps.save(s)
-      return { id: rid(), sig, kind: 'deposito', label: 'Recarga al escrow', lamports, time: Date.now(), simulated: false }
+      return { id: rid(), sig, kind: 'deposito', label: 'Escrow top-up', lamports, time: Date.now(), simulated: false }
     },
     async withdrawAll() {
       const s = caps.load()
       const r = await refundSession(session, user.publicKey)
       const amount = s.balance
       caps.reset()
-      return [{ ...(r ?? { id: rid(), sig: null, time: Date.now(), simulated: true, lamports: 0, kind: 'retiro' as const, label: '' }), lamports: amount, label: 'Retiro del saldo no usado desde el escrow', feeRefund: false }]
+      return [{ ...(r ?? { id: rid(), sig: null, time: Date.now(), simulated: true, lamports: 0, kind: 'retiro' as const, label: '' }), lamports: amount, label: 'Withdrawal of unused balance from escrow', feeRefund: false }]
     },
     async state() {
       const s = caps.load()
@@ -265,25 +265,25 @@ export function localBackend(): Backend {
     async open(p) {
       await delay()
       const s = caps.load(); s.capTotal = s.spentTotal + p.capTotal; s.dailyCap = p.dailyCap; s.balance += p.depositLamports; caps.save(s)
-      return [{ id: rid(), sig: fakeSig(), kind: 'apertura', label: 'Bóveda simulada + depósito', lamports: p.depositLamports, time: Date.now(), simulated: true }]
+      return [{ id: rid(), sig: fakeSig(), kind: 'apertura', label: 'Simulated vault + deposit', lamports: p.depositLamports, time: Date.now(), simulated: true }]
     },
     async charge(lamports, blocks) {
       await delay()
       const s = caps.check(lamports)
       s.spentTotal += lamports; s.spentToday += lamports; s.balance -= lamports; s.blocksCharged += blocks; caps.save(s)
-      return { id: rid(), sig: fakeSig(), kind: 'cobro', label: `Micropago: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: true }
+      return { id: rid(), sig: fakeSig(), kind: 'cobro', label: `Micropayment: ${blocks} × ${BLOCK_MB} MB`, lamports, blocks, mb: blocks * BLOCK_MB, time: Date.now(), simulated: true }
     },
     async setCaps(capTotal, dailyCap) {
       await delay(); const s = caps.load(); s.capTotal = capTotal; s.dailyCap = dailyCap; caps.save(s)
-      return { id: rid(), sig: fakeSig(), kind: 'tope', label: 'Tope actualizado', lamports: 0, time: Date.now(), simulated: true }
+      return { id: rid(), sig: fakeSig(), kind: 'tope', label: 'Cap updated', lamports: 0, time: Date.now(), simulated: true }
     },
     async deposit(lamports) {
       await delay(); const s = caps.load(); s.balance += lamports; caps.save(s)
-      return { id: rid(), sig: fakeSig(), kind: 'deposito', label: 'Recarga', lamports, time: Date.now(), simulated: true }
+      return { id: rid(), sig: fakeSig(), kind: 'deposito', label: 'Top-up', lamports, time: Date.now(), simulated: true }
     },
     async withdrawAll() {
       await delay(); const a = caps.load().balance; caps.reset()
-      return [{ id: rid(), sig: fakeSig(), kind: 'retiro', label: 'Retiro del saldo no usado', lamports: a, time: Date.now(), simulated: true }]
+      return [{ id: rid(), sig: fakeSig(), kind: 'retiro', label: 'Withdrawal of unused balance', lamports: a, time: Date.now(), simulated: true }]
     },
     async state() {
       const s = caps.load()

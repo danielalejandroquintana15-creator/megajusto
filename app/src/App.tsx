@@ -11,10 +11,10 @@ import { Trip } from './components/Trip'
 import { Return } from './components/Return'
 
 const NAV: [Screen, string, string][] = [
-  ['inicio', '🏠', 'Inicio'],
-  ['destinos', '🌍', 'Destinos'],
-  ['esim', '📲', 'Mis eSIMs'],
-  ['viaje', '📶', 'Consumo'],
+  ['inicio', '🏠', 'Home'],
+  ['destinos', '🌍', 'Destinations'],
+  ['esim', '📲', 'My eSIMs'],
+  ['viaje', '📶', 'Usage'],
 ]
 
 export default function App() {
@@ -29,8 +29,8 @@ export default function App() {
       </header>
       <main className="px-4 pt-4">{view}</main>
 
-      <button onClick={() => { setToast(true); setTimeout(() => setToast(false), 2500) }} className="fab fixed bottom-24 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg md:right-[calc(50%-15rem)]" aria-label="Soporte">💬</button>
-      {toast && <div className="fixed bottom-40 left-1/2 z-30 -translate-x-1/2 rounded-xl bg-ink px-4 py-2 text-sm text-white shadow-lg">Soporte por WhatsApp (demo)</div>}
+      <button onClick={() => { setToast(true); setTimeout(() => setToast(false), 2500) }} className="fab fixed bottom-24 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg md:right-[calc(50%-15rem)]" aria-label="Support">💬</button>
+      {toast && <div className="fixed bottom-40 left-1/2 z-30 -translate-x-1/2 rounded-xl bg-ink px-4 py-2 text-sm text-white shadow-lg">WhatsApp support (demo)</div>}
 
       <nav className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] md:max-w-lg">
         {NAV.map(([s, i, l]) => {

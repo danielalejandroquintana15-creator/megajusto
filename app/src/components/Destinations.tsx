@@ -7,12 +7,12 @@ import { Section } from './ui'
 export function Destinations() {
   const { go, setDest } = useApp()
   const [q, setQ] = useState('')
-  const [region, setRegion] = useState('Todos')
-  const regions = ['Todos', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
-  const list = useMemo(() => DESTINATIONS.filter((d) => (region === 'Todos' || d.region === region) && d.name.toLowerCase().includes(q.toLowerCase())), [q, region])
+  const [region, setRegion] = useState('All')
+  const regions = ['All', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
+  const list = useMemo(() => DESTINATIONS.filter((d) => (region === 'All' || d.region === region) && d.name.toLowerCase().includes(q.toLowerCase())), [q, region])
   return (
-    <Section title="Destinos" subtitle="Precios de prueba (mock) · pago por uso en bloques de 50 MB">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar país o región" className="card w-full px-4 py-3 text-sm outline-none" />
+    <Section title="Destinations" subtitle="Test (mock) prices · pay per use in 50 MB blocks">
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search country or region" className="card w-full px-4 py-3 text-sm outline-none" />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {regions.map((r) => (
           <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r}</button>

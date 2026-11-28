@@ -1,3 +1,5 @@
+> 🇬🇧 **English version of the app.** This branch (`english`) translates the whole UI (screens, toasts, errors, receipts, page title/meta) to English. Logic, program and on-chain behavior are identical to `main`.
+
 # MegaJusto
 
 **Datos de viaje, paga solo lo que usas.**

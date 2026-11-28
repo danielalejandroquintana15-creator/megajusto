@@ -14,21 +14,21 @@ export function Return() {
     <div className="space-y-4">
       <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-violet-700 p-6 text-center text-white">
         <p className="text-4xl">🛬</p>
-        <h2 className="mt-2 text-2xl font-extrabold">¡Bienvenido de vuelta!</h2>
-        <p className="text-sm opacity-90">Te devolvimos</p>
+        <h2 className="mt-2 text-2xl font-extrabold">Welcome back!</h2>
+        <p className="text-sm opacity-90">We returned</p>
         <p className="text-4xl font-extrabold">{usd(refunded)}</p>
-        <p className="text-sm opacity-80">{bob(refunded)} · saldo que no usaste</p>
+        <p className="text-sm opacity-80">{bob(refunded)} · balance you did not use</p>
       </div>
       <div className="card space-y-2 p-4 text-sm">
-        <p className="font-semibold">Resumen del viaje a {dest.flag} {dest.name}</p>
-        <Line k="Datos usados" v={fmtMB(usedMB)} />
-        <Line k="Pagaste con MegaJusto" v={usd(paid)} strong />
-        <Line k={`Con paquete fijo ${dest.fixedPack.gb} GB`} v={usd(fixed)} />
-        <Line k="Con roaming (referencial)" v={usd(roaming)} />
-        <p className="rounded-xl bg-emerald-50 p-3 text-center font-semibold text-emerald-800">Ahorraste {usd(Math.max(0, fixed - paid))} frente al paquete fijo</p>
+        <p className="font-semibold">Trip summary to {dest.flag} {dest.name}</p>
+        <Line k="Data used" v={fmtMB(usedMB)} />
+        <Line k="You paid with MegaJusto" v={usd(paid)} strong />
+        <Line k={`With a fixed ${dest.fixedPack.gb} GB plan`} v={usd(fixed)} />
+        <Line k="With roaming (reference)" v={usd(roaming)} />
+        <p className="rounded-xl bg-emerald-50 p-3 text-center font-semibold text-emerald-800">You saved {usd(Math.max(0, fixed - paid))} versus the fixed plan</p>
       </div>
-      <div className="card p-4"><p className="mb-2 font-semibold">Todos tus recibos</p><Receipts /></div>
-      <button className="btn-primary w-full" onClick={resetTrip}>Planear otro viaje</button>
+      <div className="card p-4"><p className="mb-2 font-semibold">All your receipts</p><Receipts /></div>
+      <button className="btn-primary w-full" onClick={resetTrip}>Plan another trip</button>
     </div>
   )
 }

@@ -105,7 +105,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!backend) return
-    try { setVault(await backend.state()) } catch { /* red */ }
+    try { setVault(await backend.state()) } catch { /* network */ }
   }, [backend])
 
   const addReceipts = (r: Receipt[]) => setReceipts((old) => [...r.reverse(), ...old])
@@ -116,24 +116,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (mode === 'local') b = localBackend()
     else {
       const s = signer
-      if (!s) { setError('Conecta una wallet primero'); return false }
+      if (!s) { setError('Connect a wallet first'); return false }
       const deployed = await isProgramDeployed(); setProgramDeployed(deployed)
       b = deployed ? programBackend(s) : escrowBackend(s)
     }
-    setBusy('Abriendo tu bóveda…')
+    setBusy('Opening your vault…')
     try {
       const r = await b.open({ depositLamports: Math.round(depositUsd * LAMPORTS_PER_USD), capTotal: Math.round(capUsd * LAMPORTS_PER_USD), dailyCap: Math.round(dailyUsd * LAMPORTS_PER_USD) })
       addReceipts(r)
       setBackend(b)
       setVault(await b.state())
-      setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, activated: false, country: dest.name })
+      setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-TEST`, activated: false, country: dest.name })
       return true
     } catch (e) {
       setError(String((e as Error).message ?? e)); return false
     } finally { setBusy(null) }
   }
 
-  // ------- motor de micropagos -------
+  // ------- micropayment engine -------
   const st = useRef({ usedMB, prepaidMB, charging, paused, vault, backend, blockLamports })
   st.current = { usedMB, prepaidMB, charging, paused, vault, backend, blockLamports }
 
@@ -157,9 +157,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setVault(await b.state())
     } catch (e) {
       const m = String((e as Error).message ?? e)
-      if (/tope total/.test(m)) setPaused('cap')
-      else if (/tope diario/.test(m)) setPaused('daily')
-      else if (/insuficiente/.test(m)) setPaused('funds')
+      if (/total trip cap|tope total/i.test(m)) setPaused('cap')
+      else if (/daily cap|tope diario/i.test(m)) setPaused('daily')
+      else if (/insufficient|insuficiente/i.test(m)) setPaused('funds')
       else { setPaused('error'); setError(m) }
     } finally { setCharging(false) }
   }, [])
@@ -172,7 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await chargeBlocks(1)
   }
 
-  // Tick de consumo simulado: cada 500 ms
+  // Simulated usage tick: every 500 ms
   useEffect(() => {
     if (!esim?.activated || screen === 'volver') return
     const id = setInterval(() => {
@@ -182,7 +182,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const left = s.prepaidMB - s.usedMB
       if (left <= 0 && s.paused) return
       if (perTick > 0) setUsedMB(Math.min(s.prepaidMB, s.usedMB + perTick))
-      // Compra anticipada: cuando queda < 40% del bloque, compra lo necesario para ~4 s de uso
+      // Early purchase: when < 40% of the block is left, buy what is needed for ~4 s of usage
       if (!s.paused && !s.charging && left - perTick < BLOCK_MB * 0.4) {
         const need = Math.max(1, Math.ceil((perTick * 8 - Math.max(0, left)) / BLOCK_MB))
         if (perTick > 0) chargeBlocks(Math.min(need, 20))
@@ -193,7 +193,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const raiseCap = async (extraUsd: number) => {
     if (!backend || !vault) return
-    setBusy('Esperando tu autorización…'); setError(null)
+    setBusy('Waiting for your authorization…'); setError(null)
     try {
       const extra = Math.round(extraUsd * LAMPORTS_PER_USD)
       const r = await backend.setCaps(vault.capTotal + extra, vault.dailyCap ? vault.dailyCap + extra : 0)
@@ -202,13 +202,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
   const topUp = async (usdAmount: number) => {
     if (!backend) return
-    setBusy('Recargando…'); setError(null)
+    setBusy('Topping up…'); setError(null)
     try { const r = await backend.deposit(Math.round(usdAmount * LAMPORTS_PER_USD)); addReceipts([r]); setVault(await backend.state()); setPaused(null) }
     catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
   }
   const withdraw = async () => {
     if (!backend) return
-    setBusy('Devolviendo tu saldo…'); setError(null)
+    setBusy('Returning your balance…'); setError(null)
     try {
       setPaused(null)
       const r = await backend.withdrawAll(); addReceipts(r)
