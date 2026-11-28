@@ -14,8 +14,10 @@ export function PollarLogin({ payTo, lamports, onPaid }: { payTo: string; lampor
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string; sig?: string } | null>(null)
   if (!pollarEnabled) return null
+  const origin = typeof location !== 'undefined' ? location.origin : ''
+  const errText = p.error?.startsWith('pollar.') ? t(p.error, { origin }) : (p.error ? `${t('pollar.failed')} ${p.error}` : null)
   return (
-    <div data-testid="pollar" className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+    <div data-testid="pollar" data-status={p.status} data-error={p.error ?? ''} data-chains={p.chains.join(',')} className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
       <p className="text-xs font-semibold text-slate-600">{t('pollar.or')}</p>
       {!p.authenticated ? (
         <button className="btn-ghost flex w-full items-center justify-center gap-2 py-2.5 text-sm" disabled={p.status !== 'ready'} onClick={() => p.login()}>
@@ -37,7 +39,7 @@ export function PollarLogin({ payTo, lamports, onPaid }: { payTo: string; lampor
           </div>
         </div>
       )}
-      {(msg || p.error) && <p role="status" className={`text-[11px] ${msg?.ok ? 'text-emerald-800' : 'text-rose-700'}`}>{msg?.text ?? `${t('pollar.failed')} ${p.error}`}{msg?.sig && <> · <a className="underline" href={explorerTx(msg.sig)} target="_blank" rel="noreferrer">tx ↗</a></>}</p>}
+      {(msg || errText) && <p role="status" className={`text-[11px] ${msg?.ok ? 'text-emerald-800' : 'text-rose-700'}`}>{msg?.text ?? errText}{msg?.sig && <> · <a className="underline" href={explorerTx(msg.sig)} target="_blank" rel="noreferrer">tx ↗</a></>}</p>}
       <p className="text-[11px] text-slate-500">{t('pollar.note')}</p>
     </div>
   )

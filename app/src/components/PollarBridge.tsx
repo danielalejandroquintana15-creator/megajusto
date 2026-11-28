@@ -2,7 +2,23 @@
 import { useEffect } from 'react'
 import { PollarProvider, usePollar } from '@pollar/react'
 import '@pollar/react/styles.css'
-import { POLLAR_KEY, setPollar } from '../lib/pollar'
+import { POLLAR_KEY, setPollar, getPollar } from '../lib/pollar'
+
+function chainsOf(cfg: unknown): string[] {
+  if (!cfg || typeof cfg !== 'object') return []
+  const o = cfg as Record<string, unknown>
+  const app = (o.application && typeof o.application === 'object' ? o.application : o) as Record<string, unknown>
+  const raw = app.chains ?? app.enabledChains ?? app.enabled_chains ?? o.chains ?? o.enabledChains
+  if (Array.isArray(raw)) {
+    return raw.map((c) => {
+      if (typeof c === 'string') return c.toUpperCase()
+      if (c && typeof c === 'object' && 'chain' in c) return String((c as { chain: string }).chain).toUpperCase()
+      if (c && typeof c === 'object' && 'id' in c) return String((c as { id: string }).id).toUpperCase()
+      return String(c).toUpperCase()
+    }).filter(Boolean)
+  }
+  return []
+}
 
 function Sync() {
   const p = usePollar()
@@ -12,7 +28,7 @@ function Sync() {
       status: 'ready',
       authenticated: p.isAuthenticated,
       solAddress: sol?.address ?? null,
-      login: () => { setPollar({ error: null }); p.login({ provider: 'google' }) },
+      login: () => { if (getPollar().error === 'pollar.origin' || getPollar().error === 'pollar.config') return; setPollar({ error: null }); p.login({ provider: 'google' }) },
       logout: () => p.logout(),
       pay: async (destination, lamports) => {
         const r = await p.sendPayment({ chain: 'SOLANA', destination, amount: String(Math.round(lamports)) })
@@ -21,16 +37,39 @@ function Sync() {
       },
     })
   }, [p, sol?.address])
-  // Errores del login (llave inválida, origen no permitido en el dashboard, red): mostrarlos en la app
+
+  useEffect(() => {
+    let on = true
+    p.getClient().getAppConfig().then(async (cfg) => {
+      if (!on) return
+      if (cfg) {
+        const chains = chainsOf(cfg)
+        setPollar({ error: null, chains })
+        return
+      }
+      // El 403 ORIGIN_NOT_ALLOWED no trae Access-Control-Allow-Origin, así que el
+      // navegador no deja leer el cuerpo. Lo comprobamos fuera del navegador: sin
+      // el origen en Developers > Websites, esto es siempre un bloqueo de origen.
+      setPollar({ error: 'pollar.origin' })
+    })
+    return () => { on = false }
+  }, [p])
+
   useEffect(() => p.getClient().onAuthStateChange((a) => {
-    if (a.step === 'error') setPollar({ error: a.message || a.errorCode })
-    else if (a.step === 'opening_oauth' || a.step === 'authenticated') setPollar({ error: null })
+    if (a.step === 'error') {
+      // No pisar el aviso de origen, que es más útil que "Failed to create session".
+      if (getPollar().error === 'pollar.origin' || getPollar().error === 'pollar.config') return
+      const originBlocked = /origin/i.test(a.message || '') || String(a.errorCode) === 'ORIGIN_NOT_ALLOWED'
+      setPollar({ error: originBlocked ? 'pollar.origin' : (a.message || a.errorCode) })
+    } else if (a.step === 'opening_oauth' || a.step === 'authenticated') {
+      if (getPollar().error !== 'pollar.origin') setPollar({ error: null })
+    }
   }), [p])
   return null
 }
 
 export default function PollarBridge() {
-  useEffect(() => () => setPollar({ status: 'loading' }), [])
+  useEffect(() => () => setPollar({ status: 'loading', chains: [], error: null }), [])
   return (
     <PollarProvider client={{ apiKey: POLLAR_KEY }}>
       <Sync />

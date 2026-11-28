@@ -14,6 +14,8 @@ export interface PollarState {
   /** Dirección Solana de la wallet Pollar (null mientras se crea o sin sesión) */
   solAddress: string | null
   error: string | null
+  /** Cadenas habilitadas en el dashboard, p. ej. SOLANA */
+  chains: string[]
   login: () => void
   logout: () => void
   /** Envía SOL (lamports) desde la wallet Pollar; devuelve la firma */
@@ -22,7 +24,7 @@ export interface PollarState {
 
 const noop = () => {}
 let state: PollarState = {
-  status: pollarEnabled ? 'loading' : 'off', authenticated: false, solAddress: null, error: null,
+  status: pollarEnabled ? 'loading' : 'off', authenticated: false, solAddress: null, error: null, chains: [],
   login: noop, logout: noop, pay: async () => { throw new Error('Pollar not ready') },
 }
 const subs = new Set<() => void>()
