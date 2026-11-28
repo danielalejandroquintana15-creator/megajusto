@@ -20,11 +20,17 @@ const NAV: [Screen, string, Key][] = [
 export default function App() {
   const { screen, go, backend } = useApp()
   const { t } = useI18n()
+  const isActive = (s: Screen) => screen === s || (s === 'destinos' && (screen === 'plan' || screen === 'boveda')) || (s === 'viaje' && screen === 'volver')
   const view = { inicio: <Home />, destinos: <Destinations />, plan: <Plan />, boveda: <Vault />, esim: <Esim />, viaje: <Trip />, volver: <Return /> }[screen]
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-slate-50 pb-28 md:max-w-lg">
+    <div className="mx-auto min-h-screen max-w-md bg-slate-50 pb-28 md:max-w-lg lg:max-w-6xl lg:pb-12">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-100 bg-white/90 px-4 py-3 backdrop-blur">
         <button onClick={() => go('inicio')} aria-label="MegaJusto"><Logo small /></button>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {NAV.map(([s, i, l]) => (
+            <button key={s} onClick={() => go(s)} aria-current={isActive(s) ? 'page' : undefined} className={`rounded-full px-3 py-1.5 text-sm ${isActive(s) ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100'}`}><span aria-hidden>{i}</span> {t(l)}</button>
+          ))}
+        </nav>
         <div className="flex items-center gap-2">
           {backend?.kind === 'local'
             ? <span className="chip bg-amber-100 text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t('mode.sim.short')}</span>
@@ -32,13 +38,13 @@ export default function App() {
           <LangToggle />
         </div>
       </header>
-      <main className="px-4 pt-4">{view}</main>
+      <main className={`px-4 pt-4 lg:px-8 lg:pt-8 ${screen === 'inicio' ? '' : screen === 'viaje' ? 'lg:mx-auto lg:max-w-5xl' : 'lg:mx-auto lg:max-w-xl'}`}>{view}</main>
 
-      <nav className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] md:max-w-lg">
+      <nav aria-label="Main" className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] md:max-w-lg lg:hidden">
         {NAV.map(([s, i, l]) => {
-          const active = screen === s || (s === 'destinos' && (screen === 'plan' || screen === 'boveda')) || (s === 'viaje' && screen === 'volver')
+          const active = isActive(s)
           return (
-            <button key={s} onClick={() => go(s)} className={`flex flex-col items-center py-2.5 text-[11px] ${active ? 'font-semibold text-brand-700' : 'text-slate-500'}`}>
+            <button key={s} onClick={() => go(s)} aria-current={active ? 'page' : undefined} className={`flex flex-col items-center py-2.5 text-[11px] ${active ? 'font-semibold text-brand-700' : 'text-slate-500'}`}>
               <span className="text-xl">{i}</span>{t(l)}
             </button>
           )

@@ -16,7 +16,7 @@ export function Return() {
     <div className="space-y-4">
       <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-violet-700 p-6 text-center text-white">
         <p className="text-4xl">🛬</p>
-        <h2 className="mt-2 text-2xl font-extrabold">{t('ret.welcome')}</h2>
+        <h1 className="mt-2 text-2xl font-extrabold">{t('ret.welcome')}</h1>
         <p className="text-sm opacity-90">{t('ret.refunded')}</p>
         <p className="text-4xl font-extrabold">{usd(refunded)}</p>
         <p className="text-sm opacity-80">{bob(refunded)} · {t('ret.unused')}</p>

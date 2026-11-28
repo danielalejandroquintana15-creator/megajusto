@@ -18,11 +18,11 @@ export function Destinations() {
     return DESTINATIONS.filter((d) => (region === ALL || d.region === region) && (d.name.toLowerCase().includes(ql) || place(d.name).toLowerCase().includes(ql)))
   }, [q, region, place])
   return (
-    <Section title={t('dest.title')} subtitle={t('dest.subtitle')}>
+    <Section h1 title={t('dest.title')} subtitle={t('dest.subtitle')}>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dest.search')} aria-label={t('dest.search')} className="card w-full px-4 py-3 text-sm outline-none" />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {regions.map((r) => (
-          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r === ALL ? t('dest.all') : place(r)}</button>
+          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-700 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r === ALL ? t('dest.all') : place(r)}</button>
         ))}
       </div>
       {list.length === 0 && (
@@ -41,8 +41,8 @@ export function Destinations() {
               <p className="truncate text-xs text-slate-500">{place(d.network)}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold text-brand-700">{usd(d.pricePerGB)}<span className="text-xs font-normal text-slate-400">/GB</span></p>
-              <p className="text-[11px] text-slate-400">{BLOCK_MB} MB = {bob(blockPriceUsd(d, BLOCK_MB))}</p>
+              <p className="text-sm font-bold text-brand-700">{usd(d.pricePerGB)}<span className="text-xs font-normal text-slate-500">/GB</span></p>
+              <p className="text-[11px] text-slate-500">{BLOCK_MB} MB = {bob(blockPriceUsd(d, BLOCK_MB))}</p>
             </div>
           </button>
         ))}

@@ -7,6 +7,7 @@
   --color-brand-500: #10b981;
   --color-brand-600: #059669;
   --color-brand-700: #047857;
+  --color-brand-800: #065f46;
   --color-ink: #0f172a;
   --color-sol: #9945ff;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -16,7 +17,7 @@ html, body, #root { min-height: 100%; }
 body { @apply bg-slate-50 text-ink antialiased; }
 @utility card { @apply bg-white rounded-2xl shadow-sm border border-slate-100; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none; }
-.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm; }
+.btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800 shadow-sm; }
 .btn-ghost { @apply btn bg-white border border-slate-200 text-slate-700 hover:bg-slate-50; }
 .btn-sol { @apply btn text-white shadow-sm; background: linear-gradient(90deg, #9945ff, #14f195); }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium; }
@@ -26,3 +27,5 @@ body { @apply bg-slate-50 text-ink antialiased; }
 @keyframes block-pop { 0% { transform: scale(.4); opacity: .2 } 70% { transform: scale(1.15) } 100% { transform: scale(1); opacity: 1 } }
 .block-pop { animation: block-pop .45s ease-out; }
 @media (prefers-reduced-motion: reduce) { .block-pop { animation: none; } }
+
+:where(button, a, input, summary, [tabindex]):focus-visible { outline: 2px solid #047857; outline-offset: 2px; border-radius: 0.5rem; }

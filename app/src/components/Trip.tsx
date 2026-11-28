@@ -10,7 +10,7 @@ export function Trip() {
   const { vault, dest, usedMB, prepaidMB, paused, charging, busy, error } = a
   if (!vault || !a.esim) return (
     <div className="card space-y-3 p-6 text-center">
-      <p className="text-4xl">📶</p><p className="font-semibold">{t('trip.noVault')}</p>
+      <p className="text-4xl">📶</p><h1 className="font-semibold">{t('trip.noVault')}</h1>
       <button className="btn-primary w-full" onClick={() => a.startSampleTrip()}>▶ {t('home.sample')}</button>
       <button className="btn-ghost w-full" onClick={() => a.go('destinos')}>{t('trip.createVault')}</button>
     </div>
@@ -25,10 +25,12 @@ export function Trip() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div><h2 className="text-xl font-bold">{dest.flag} {t('trip.title')}</h2><p className="text-xs text-slate-500">{place(dest.network)}</p></div>
+        <div><h1 className="text-xl font-bold">{dest.flag} {t('trip.title')}</h1><p className="text-xs text-slate-500">{place(dest.network)}</p></div>
         <ModeBadge />
       </div>
 
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="space-y-4">
       <div className="card p-5">
         <div className="flex items-center gap-2 text-sm font-medium"><span className={`h-2.5 w-2.5 rounded-full ${dot}`} />{status}</div>
         <p className="mt-3 text-center text-5xl font-extrabold tabular-nums">{fmtMB(usedMB)}</p>
@@ -60,12 +62,14 @@ export function Trip() {
 
       <BlockGrid />
 
+      </div>
+      <div className="space-y-4">
       <div className="card space-y-3 p-4">
-        <p className="text-sm font-semibold">{t('trip.simulate')} <span className="font-normal text-slate-400">{t('trip.testData')}</span></p>
+        <p className="text-sm font-semibold">{t('trip.simulate')} <span className="font-normal text-slate-500">{t('trip.testData')}</span></p>
         <div className="grid grid-cols-3 gap-2">
           {USAGE_PROFILES.map((p) => (
             <button key={p.id} onClick={() => a.setProfileId(p.id)} className={`rounded-xl border p-2 text-center text-xs ${a.profileId === p.id ? 'border-brand-500 bg-brand-50 font-semibold' : 'border-slate-200'}`}>
-              <div className="text-lg">{p.icon}</div>{t('profile.' + p.id)}<div className="text-[10px] text-slate-400">{p.mbPerMin} MB/min</div>
+              <div className="text-lg">{p.icon}</div>{t('profile.' + p.id)}<div className="text-[10px] text-slate-500">{p.mbPerMin} MB/min</div>
             </button>
           ))}
         </div>
@@ -73,7 +77,7 @@ export function Trip() {
           <div className="flex justify-between"><span>{t('trip.speed')}</span><span className="font-semibold text-slate-700">×{a.speed} · {((prof.mbPerMin * a.speed) / 60).toFixed(1)} MB/s</span></div>
           <input type="range" min={1} max={240} value={a.speed} onChange={(e) => a.setSpeed(Number(e.target.value))} className="w-full accent-violet-600" />
         </label>
-        <p className="text-[11px] text-slate-400">{t('trip.blockNote', { mb: BLOCK_MB, amount: usd(a.blockLamports / LAMPORTS_PER_USD) })}</p>
+        <p className="text-[11px] text-slate-500">{t('trip.blockNote', { mb: BLOCK_MB, amount: usd(a.blockLamports / LAMPORTS_PER_USD) })}</p>
       </div>
 
       <div className="card p-4"><p className="mb-2 font-semibold">{t('trip.receipts')}</p><Receipts limit={12} /></div>
@@ -84,6 +88,7 @@ export function Trip() {
         <button className="btn-ghost" disabled={!!busy} onClick={() => a.topUp(5)}>{t('trip.topupBtn', { amount: usd(5) })}</button>
         <button className="btn-primary" disabled={!!busy} onClick={() => a.withdraw()}>{busy ? t(busy) : t('trip.withdraw')}</button>
       </div>
+      </div></div>
     </div>
   )
 }

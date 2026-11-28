@@ -19,17 +19,17 @@ export function Plan() {
       <div className="card p-5">
         <div className="flex items-center gap-3">
           <span className="text-5xl">{d.flag}</span>
-          <div><h2 className="text-2xl font-bold">{place(d.name)}</h2><p className="text-sm text-slate-500">{place(d.network)}</p></div>
+          <div><h1 className="text-2xl font-bold">{place(d.name)}</h1><p className="text-sm text-slate-500">{place(d.network)}</p></div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <div className="rounded-xl bg-brand-50 p-3"><p className="text-xs text-slate-500">{t('plan.perGB')}</p><p className="text-lg font-bold text-brand-700">{usd(d.pricePerGB)}</p><p className="text-xs text-slate-400">{bob(d.pricePerGB)}</p></div>
-          <div className="rounded-xl bg-violet-50 p-3"><p className="text-xs text-slate-500">{t('plan.block', { mb: BLOCK_MB })}</p><p className="text-lg font-bold text-violet-700">{usd(blockPriceUsd(d, BLOCK_MB))}</p><p className="text-xs text-slate-400">{bob(blockPriceUsd(d, BLOCK_MB))}</p></div>
+          <div className="rounded-xl bg-brand-50 p-3"><p className="text-xs text-slate-600">{t('plan.perGB')}</p><p className="text-lg font-bold text-brand-700">{usd(d.pricePerGB)}</p><p className="text-xs text-slate-600">{bob(d.pricePerGB)}</p></div>
+          <div className="rounded-xl bg-violet-50 p-3"><p className="text-xs text-slate-600">{t('plan.block', { mb: BLOCK_MB })}</p><p className="text-lg font-bold text-violet-700">{usd(blockPriceUsd(d, BLOCK_MB))}</p><p className="text-xs text-slate-600">{bob(blockPriceUsd(d, BLOCK_MB))}</p></div>
         </div>
       </div>
 
       <div className="card space-y-3 p-5">
         <p className="font-semibold">{t('plan.howMuch')}</p>
-        <input type="range" min={0.5} max={15} step={0.5} value={gb} onChange={(e) => setGb(Number(e.target.value))} className="w-full accent-emerald-600" />
+        <input type="range" aria-label={t('plan.howMuch')} aria-valuetext={`${gb} GB`} min={0.5} max={15} step={0.5} value={gb} onChange={(e) => setGb(Number(e.target.value))} className="w-full accent-emerald-600" />
         <p className="text-center text-3xl font-extrabold">{gb} GB</p>
         <div className="space-y-2 text-sm">
           <Row label={t('plan.payg')} value={payg} highlight />
@@ -39,15 +39,15 @@ export function Plan() {
         <p className="rounded-xl bg-emerald-50 p-3 text-center text-sm font-semibold text-emerald-800">{t('plan.save', { amount: usd(Math.max(0, fixed - payg)) })}</p>
       </div>
       <button className="btn-primary w-full" onClick={() => go('boveda')}>{t('plan.cta')}</button>
-      <p className="text-center text-xs text-slate-400">{t('plan.mock')}</p>
+      <p className="text-center text-xs text-slate-600">{t('plan.mock')}</p>
     </div>
   )
 }
 
 function Row({ label, value, note, highlight }: { label: string; value: number; note?: string; highlight?: boolean }) {
   return (
-    <div className={`flex items-center justify-between rounded-xl p-3 ${highlight ? 'bg-brand-600 text-white' : 'bg-slate-50'}`}>
-      <div><p className="font-medium">{label}</p>{note && <p className={`text-xs ${highlight ? 'text-emerald-100' : 'text-rose-500'}`}>{note}</p>}</div>
+    <div className={`flex items-center justify-between rounded-xl p-3 ${highlight ? 'bg-brand-700 text-white' : 'bg-slate-50'}`}>
+      <div><p className="font-medium">{label}</p>{note && <p className={`text-xs ${highlight ? 'text-emerald-100' : 'text-rose-700'}`}>{note}</p>}</div>
       <p className="font-bold">{usd(value)}</p>
     </div>
   )

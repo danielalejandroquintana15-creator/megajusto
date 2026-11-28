@@ -14,6 +14,8 @@ const rows: string[][] = [
   ['home.row.nochip', 'home.v.esim', '✓', '✓', '✗'],
 ]
 
+const COLS = ['home.col.mj', 'home.col.roaming', 'home.col.fixed', 'home.col.chip'] as const
+
 const STEPS: [Key, Key][] = [
   ['home.step1.t', 'home.step1.d'], ['home.step2.t', 'home.step2.d'], ['home.step3.t', 'home.step3.d'],
   ['home.step4.t', 'home.step4.d'], ['home.step5.t', 'home.step5.d'],
@@ -27,8 +29,8 @@ export function Home() {
   const ql = q.toLowerCase()
   const matches = q ? DESTINATIONS.filter((d) => d.name.toLowerCase().includes(ql) || place(d.name).toLowerCase().includes(ql)).slice(0, 4) : []
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-violet-800 p-6 text-white shadow-lg">
+    <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="relative overflow-hidden rounded-3xl lg:row-span-2 lg:p-10 bg-gradient-to-br from-emerald-600 via-emerald-700 to-violet-800 p-6 text-white shadow-lg">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full bg-fuchsia-400/20" />
         <span className="chip relative bg-white/15 text-white">{t('home.badge')}</span>
@@ -57,6 +59,7 @@ export function Home() {
         </div>
       </div>
 
+      <div className="space-y-8">
       <div className="grid grid-cols-3 gap-2 text-center">
         {([['📶', 'home.feat.blocks'], ['🛡️', 'home.feat.cap'], ['↩️', 'home.feat.refund']] as [string, Key][]).map(([i, k]) => (
           <div key={k} className="card p-3"><div className="text-2xl">{i}</div><p className="mt-1 text-xs font-semibold text-slate-600">{t(k)}</p></div>
@@ -74,23 +77,41 @@ export function Home() {
         </ol>
         <button className="btn-primary w-full" onClick={() => go('destinos')}>{t('home.cta.destinations')}</button>
       </Section>
+      </div>
 
-      <Section title={t('home.compare.t')} subtitle={t('home.compare.s')}>
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[600px] text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500">
-              <tr>{(['', 'home.col.mj', 'home.col.roaming', 'home.col.fixed', 'home.col.chip'] as const).map((h) => <th key={h} className={`p-3 font-semibold ${h === 'home.col.mj' ? 'text-brand-700' : ''}`}>{h ? t(h) : ''}</th>)}</tr>
+      <div className="lg:col-span-2"><Section title={t('home.compare.t')} subtitle={t('home.compare.s')}>
+        {/* Móvil: tarjetas apiladas (sin scroll lateral). Escritorio: tabla completa. */}
+        <div className="space-y-2 lg:hidden">
+          {rows.map((r) => (
+            <div key={r[0]} className="card p-3">
+              <p className="text-sm font-semibold">{t(r[0])}</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs">
+                {COLS.map((c, i) => (
+                  <div key={c} className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${i === 0 ? 'col-span-2 bg-brand-50 font-semibold text-brand-800' : 'bg-slate-50 text-slate-600'}`}>
+                    <span>{t(c)}</span><span className="text-right">{t(r[i + 1])}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="card hidden lg:block">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr><th className="p-3 font-semibold"><span className="sr-only">{t('home.row.feature')}</span></th>{COLS.map((h) => <th key={h} scope="col" className={`p-3 font-semibold ${h === 'home.col.mj' ? 'text-brand-700' : ''}`}>{t(h)}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r[0]} className="border-t border-slate-100">
-                  {r.map((c, i) => <td key={i} className={`p-3 ${i === 0 ? 'font-medium' : ''} ${i === 1 ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600'}`}>{t(c)}</td>)}
+                  {r.map((c, i) => i === 0
+                    ? <th key={i} scope="row" className="p-3 font-medium">{t(c)}</th>
+                    : <td key={i} className={`p-3 ${i === 1 ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600'}`}>{t(c)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </Section>
+      </Section></div>
 
       <div className="card space-y-2 border-violet-100 bg-violet-50/60 p-4">
         <p className="chip bg-violet-100 text-violet-800">{t('home.resellers.chip')}</p>
@@ -100,11 +121,11 @@ export function Home() {
 
       <DevnetProof />
 
-      <Section title={t('home.faq')}>
+      <div className="lg:col-span-2"><Section title={t('home.faq')}>
         {FAQ.map(([qk, ak]) => (
           <details key={qk} className="card p-3 text-sm"><summary className="cursor-pointer font-semibold">{t(qk)}</summary><p className="mt-2 text-slate-600">{t(ak)}</p></details>
         ))}
-      </Section>
+      </Section></div>
     </div>
   )
 }

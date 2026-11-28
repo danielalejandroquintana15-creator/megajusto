@@ -51,7 +51,7 @@ export function Vault() {
     <div className="space-y-4">
       <button onClick={() => go('plan')} className="text-sm text-slate-500">← {dest.flag} {place(dest.name)}</button>
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">{t('vault.title')}</h2>
+        <h1 className="text-xl font-bold">{t('vault.title')}</h1>
         <ModeBadge />
       </div>
 
@@ -121,7 +121,7 @@ export function Vault() {
       {!busy && validation && <p role="status" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{validation}</p>}
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{t(error)}</p>}
       <button className="btn-sol w-full py-4 text-base" disabled={!canSubmit || !!busy} onClick={submit}>{busy ? t(busy) : t('vault.submit', { amount: usd(deposit) })}</button>
-      <p className="text-center text-xs text-slate-400">{t('vault.oneSig')}</p>
+      <p className="text-center text-xs text-slate-500">{t('vault.oneSig')}</p>
     </div>
   )
 }
@@ -131,11 +131,11 @@ function Field({ label, hint, value, set }: { label: string; hint?: string; valu
     <label className="block">
       <div className="flex items-end justify-between">
         <span className="text-sm font-medium">{label}</span>
-        <span className="text-xs text-slate-400">{bob(value)}</span>
+        <span className="text-xs text-slate-500">{bob(value)}</span>
       </div>
-      {hint && <p className="text-[11px] text-slate-400">{hint}</p>}
+      {hint && <p className="text-[11px] text-slate-500">{hint}</p>}
       <div className="mt-1 flex items-center rounded-xl border border-slate-200 px-3 focus-within:border-brand-500">
-        <span className="text-sm text-slate-400">US$</span>
+        <span className="text-sm text-slate-500">US$</span>
         <input type="number" min={0} step={1} value={value} onChange={(e) => set(Math.max(0, Number(e.target.value)))} className="w-full bg-transparent px-2 py-2.5 text-lg font-semibold outline-none" />
       </div>
     </label>

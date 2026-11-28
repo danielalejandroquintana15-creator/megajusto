@@ -10,17 +10,17 @@ export function Logo({ small = false }: { small?: boolean }) {
     <div className="flex items-center gap-2">
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className={small ? 'h-6 w-6' : 'h-8 w-8'} />
       <span className={`font-extrabold tracking-tight ${small ? 'text-lg' : 'text-xl'}`}>
-        Mega<span className="text-brand-600">Justo</span>
+        Mega<span className="text-brand-700">Justo</span>
       </span>
     </div>
   )
 }
 
-export function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function Section({ title, subtitle, children, h1 = false }: { title: string; subtitle?: string; children: ReactNode; h1?: boolean }) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-lg font-bold">{title}</h2>
+        {h1 ? <h1 className="text-xl font-bold">{title}</h1> : <h2 className="text-lg font-bold">{title}</h2>}
         {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
       </div>
       {children}
@@ -42,7 +42,7 @@ export function Progress({ value, max, color = 'bg-brand-500', label }: { value:
 
 export function Money({ lamports, className = '' }: { lamports: number; className?: string }) {
   const u = lamportsToUsd(lamports)
-  return <span className={className}>{usd(u)} <span className="text-slate-400 font-normal">· {bob(u)}</span></span>
+  return <span className={className}>{usd(u)} <span className="text-slate-500 font-normal">· {bob(u)}</span></span>
 }
 
 const icon: Record<Receipt['kind'], string> = { apertura: '🔐', deposito: '➕', cobro: '📶', tope: '🛡️', retiro: '↩️' }
@@ -51,7 +51,7 @@ export function Receipts({ limit }: { limit?: number }) {
   const { receipts } = useApp()
   const { t, locale } = useI18n()
   const list = limit ? receipts.slice(0, limit) : receipts
-  if (!list.length) return <p className="text-sm text-slate-400">{t('rc.none')}</p>
+  if (!list.length) return <p className="text-sm text-slate-500">{t('rc.none')}</p>
   return (
     <ul className="divide-y divide-slate-100">
       {list.map((r) => (
@@ -66,7 +66,7 @@ export function Receipts({ limit }: { limit?: number }) {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
               <span>{new Date(r.time).toLocaleTimeString(locale)}</span>
               <span>·</span>
               {r.simulated || !isBase58Sig(r.sig) ? (

@@ -10,7 +10,7 @@ export function Esim() {
   const [os, setOs] = useState<'ios' | 'android'>('ios')
   if (!esim) return (
     <div className="card space-y-3 p-6 text-center">
-      <p className="text-4xl">📭</p><p className="font-semibold">{t('esim.none')}</p>
+      <p className="text-4xl">📭</p><h1 className="font-semibold">{t('esim.none')}</h1>
       <button className="btn-primary w-full" onClick={() => go('destinos')}>{t('esim.pick')}</button>
     </div>
   )
@@ -19,7 +19,7 @@ export function Esim() {
     : [t('esim.and1'), t('esim.and2'), t('esim.and3')]
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">{t('esim.title')}</h2>
+      <h1 className="text-xl font-bold">{t('esim.title')}</h1>
       <div className="card overflow-hidden">
         <div className="bg-gradient-to-r from-emerald-600 to-violet-700 p-4 text-white">
           <div className="flex items-center justify-between"><p className="font-semibold">{dest.flag} {place(dest.name)}</p><span className="chip bg-white/20 text-white">{t(esim.activated ? 'esim.active' : 'esim.ready')}</span></div>
