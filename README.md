@@ -4,7 +4,7 @@
 
 Prototipo para el [Dev3pack Solana University Hackathon 2026](https://hack.dev3pack.xyz/) — sede Santa Cruz, Bolivia (entrega: 29 de noviembre de 2026).
 
-**Autor:** [Daniel De la Quintana](https://github.com/danielalejandroquintana15-creator) (UAGRM, Santa Cruz).
+**Autor:** Daniel Alejandro de la Quintana Amelunge, Karla Noelia Choque Temo, Fabio Andres Puma Menchaca, Gabriel Mamani Sandoval (UAGRM, Santa Cruz).
 
 [Demo en vivo](https://danielalejandroquintana15-creator.github.io/megajusto/) · [Programa en Solana devnet](https://explorer.solana.com/address/CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv?cluster=devnet)
 
