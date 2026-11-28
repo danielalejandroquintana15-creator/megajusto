@@ -2,20 +2,27 @@ import { useMemo, useState } from 'react'
 import { BLOCK_MB, usd, bob } from '../lib/config'
 import { DESTINATIONS, blockPriceUsd } from '../lib/data'
 import { useApp } from '../store'
+import { useI18n } from '../i18n'
 import { Section } from './ui'
+
+const ALL = '__all__'
 
 export function Destinations() {
   const { go, setDest } = useApp()
+  const { t, place } = useI18n()
   const [q, setQ] = useState('')
-  const [region, setRegion] = useState('Todos')
-  const regions = ['Todos', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
-  const list = useMemo(() => DESTINATIONS.filter((d) => (region === 'Todos' || d.region === region) && d.name.toLowerCase().includes(q.toLowerCase())), [q, region])
+  const [region, setRegion] = useState(ALL)
+  const regions = [ALL, ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
+  const list = useMemo(() => {
+    const ql = q.toLowerCase()
+    return DESTINATIONS.filter((d) => (region === ALL || d.region === region) && (d.name.toLowerCase().includes(ql) || place(d.name).toLowerCase().includes(ql)))
+  }, [q, region, place])
   return (
-    <Section title="Destinos" subtitle="Precios de prueba (mock) · pago por uso en bloques de 50 MB">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar país o región" className="card w-full px-4 py-3 text-sm outline-none" />
+    <Section title={t('dest.title')} subtitle={t('dest.subtitle')}>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dest.search')} aria-label={t('dest.search')} className="card w-full px-4 py-3 text-sm outline-none" />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {regions.map((r) => (
-          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r}</button>
+          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r === ALL ? t('dest.all') : place(r)}</button>
         ))}
       </div>
       <div className="space-y-2">
@@ -23,8 +30,8 @@ export function Destinations() {
           <button key={d.code} onClick={() => { setDest(d); go('plan') }} className="card flex w-full items-center gap-3 p-3 text-left hover:border-brand-500">
             <span className="text-3xl">{d.flag}</span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{d.name}</p>
-              <p className="truncate text-xs text-slate-500">{d.network}</p>
+              <p className="font-semibold">{place(d.name)}</p>
+              <p className="truncate text-xs text-slate-500">{place(d.network)}</p>
             </div>
             <div className="text-right">
               <p className="text-sm font-bold text-brand-700">{usd(d.pricePerGB)}<span className="text-xs font-normal text-slate-400">/GB</span></p>

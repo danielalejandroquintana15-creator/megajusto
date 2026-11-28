@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { CLUSTER, explorerTx, lamportsToUsd, usd, bob } from '../lib/config'
+import { BLOCK_MB, CLUSTER, explorerTx, lamportsToUsd, usd, bob } from '../lib/config'
 import { isBase58Sig, type Receipt } from '../lib/backends'
 import { useApp } from '../store'
+import { useI18n } from '../i18n'
 
 export function Logo({ small = false }: { small?: boolean }) {
   return (
@@ -47,8 +48,9 @@ const icon: Record<Receipt['kind'], string> = { apertura: '🔐', deposito: '➕
 
 export function Receipts({ limit }: { limit?: number }) {
   const { receipts } = useApp()
+  const { t, locale } = useI18n()
   const list = limit ? receipts.slice(0, limit) : receipts
-  if (!list.length) return <p className="text-sm text-slate-400">Aún no hay movimientos.</p>
+  if (!list.length) return <p className="text-sm text-slate-400">{t('rc.none')}</p>
   return (
     <ul className="divide-y divide-slate-100">
       {list.map((r) => (
@@ -56,7 +58,7 @@ export function Receipts({ limit }: { limit?: number }) {
           <span className="mt-0.5 text-lg">{icon[r.kind]}</span>
           <div className="min-w-0 flex-1">
             <div className="flex justify-between gap-2">
-              <p className="truncate text-sm font-medium">{r.label}</p>
+              <p className="truncate text-sm font-medium">{t(r.label, { n: r.blocks ?? 1, mb: BLOCK_MB })}</p>
               {r.lamports > 0 && (
                 <p className={`shrink-0 text-sm font-semibold ${r.kind === 'cobro' ? 'text-slate-800' : 'text-brand-700'}`}>
                   {r.kind === 'cobro' ? '−' : '+'}{r.feeRefund ? `${(r.lamports / 1e9).toFixed(4)} SOL` : usd(lamportsToUsd(r.lamports))}
@@ -64,10 +66,10 @@ export function Receipts({ limit }: { limit?: number }) {
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span>{new Date(r.time).toLocaleTimeString('es-BO')}</span>
+              <span>{new Date(r.time).toLocaleTimeString(locale)}</span>
               <span>·</span>
               {r.simulated || !isBase58Sig(r.sig) ? (
-                <span className="chip bg-amber-50 px-2 py-0 text-amber-700">simulado</span>
+                <span className="chip bg-amber-50 px-2 py-0 text-amber-700">{t('rc.simulated')}</span>
               ) : (
                 <a className="font-mono text-sol underline" href={explorerTx(r.sig!)} target="_blank" rel="noreferrer">
                   {r.sig!.slice(0, 6)}…{r.sig!.slice(-4)} ↗ {CLUSTER}
@@ -83,8 +85,9 @@ export function Receipts({ limit }: { limit?: number }) {
 
 export function ModeBadge() {
   const { backend, programDeployed } = useApp()
+  const { t } = useI18n()
   const k = backend?.kind
-  const txt = k === 'program' ? 'Programa Anchor on-chain' : k === 'escrow' ? 'Escrow + transferencias reales' : k === 'local' ? 'Simulación local' : programDeployed ? 'Programa listo' : programDeployed === false ? 'Programa no desplegado' : '…'
+  const txt = k === 'program' ? t('mode.program') : k === 'escrow' ? t('mode.escrow') : k === 'local' ? t('mode.local') : programDeployed ? t('mode.ready', { cluster: CLUSTER }) : programDeployed === false ? t('mode.notDeployed') : '…'
   const col = k === 'local' ? 'bg-amber-100 text-amber-800' : k ? 'bg-violet-100 text-violet-800' : programDeployed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
   return <span className={`chip ${col}`}>{txt}</span>
 }

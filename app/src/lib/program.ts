@@ -90,19 +90,20 @@ export function decodeVault(buf: Uint8Array): VaultAccount | null {
   return { user, chargeAuthority, treasury, capTotal, dailyCap, spentTotal, spentToday, dayIndex, blocksCharged }
 }
 
-/** Traduce errores del programa (códigos Anchor 6000+) a mensajes en español. */
+/** Traduce errores del programa (códigos Anchor 6000+) a claves i18n. */
 export function programErrorMessage(e: unknown): string {
   const s = String((e as { message?: string })?.message ?? e)
   const map: Record<string, string> = {
-    '0x1770': 'Monto inválido',
-    '0x1771': 'Se alcanzó el tope total del viaje',
-    '0x1772': 'Se alcanzó el tope diario',
-    '0x1773': 'Saldo insuficiente en la bóveda',
-    '0x1774': 'El tope no puede ser menor a lo ya gastado',
-    '0x1775': 'Llave de cobro no autorizada',
+    '0x1770': 'err.invalidAmount',
+    '0x1771': 'err.capTotal',
+    '0x1772': 'err.capDaily',
+    '0x1773': 'err.vaultFunds',
+    '0x1774': 'err.capBelowSpent',
+    '0x1775': 'err.unauthorized',
   }
+  if (/^err\./.test(s)) return s
   for (const k of Object.keys(map)) if (s.includes(k)) return map[k]
-  if (/User rejected/i.test(s)) return 'Firma cancelada en la wallet'
-  if (/insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return 'Saldo insuficiente en la wallet (SOL de prueba)'
+  if (/User rejected/i.test(s)) return 'err.rejected'
+  if (/insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return 'err.walletFunds'
   return s.length > 180 ? s.slice(0, 180) + '…' : s
 }

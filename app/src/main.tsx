@@ -7,6 +7,7 @@ import { WalletModalProvider } from '@solana/wallet-adapter-react-ui'
 import './index.css'
 import App from './App.tsx'
 import { AppProvider } from './store.tsx'
+import { LangProvider } from './i18n'
 import { RPC_URL } from './lib/config.ts'
 
 function Root() {
@@ -16,9 +17,11 @@ function Root() {
     <ConnectionProvider endpoint={RPC_URL}>
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
-          <AppProvider>
-            <App />
-          </AppProvider>
+          <LangProvider>
+            <AppProvider>
+              <App />
+            </AppProvider>
+          </LangProvider>
         </WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
