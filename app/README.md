@@ -11,7 +11,7 @@ npm run dev                          # http://localhost:5173, Solana devnet
 VITE_CLUSTER=localnet npm run dev    # against a local validator (see ../scripts/start-localnet.sh)
 npm run build                        # type-check + production build (dist/)
 npm run build:android                # web build for the Capacitor APK + cap sync
-ELEVENLABS_API_KEY=... npm run voice # generate the ElevenLabs voice alerts into public/voice/ (build time only)
+ELEVENLABS_API_KEY=... npm run voice # regenerate the ElevenLabs MP3s already in public/voice/ (build time only; the key never reaches the browser)
 ```
 
 ## Test
@@ -34,7 +34,7 @@ cd ../e2e && npm run test:solana-pay   # Solana Pay end to end on localnet (a sc
 | `src/lib/data.ts` | Destinations: mock eSIM prices; roaming rates from the Entel Bolivia Nov-2026 tariff |
 | `src/lib/proof.ts` | Real devnet transactions shown as proof while the app runs in simulation |
 | `src/lib/solanaPay.ts` | Solana Pay transfer request: URL encoding with a reference key, `findReferences`, `validateTransfer` |
-| `src/lib/voice.ts` | Voice alerts: ElevenLabs MP3s from `public/voice/` (see `manifest.json`), Web Speech fallback, mute state |
+| `src/lib/voice.ts` | Voice alerts: included ElevenLabs MP3s in `public/voice/` (Sarah EN, Matilda ES; see `manifest.json`), Web Speech fallback if a file is missing, mute state |
 | `src/lib/pollar.ts` | Optional Pollar Google login state; the SDK itself is lazy-loaded from `components/PollarBridge.tsx` |
 | `src/i18n/` | English (default) / Spanish dictionary, React context and the header toggle |
 | `src/components/` | One file per screen (Home, Destinations, Plan, Vault, Esim, Trip, Return) plus shared UI |

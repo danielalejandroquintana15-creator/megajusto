@@ -171,7 +171,7 @@ cd android && ./gradlew assembleDebug
 | Feature | What it does | Status |
 |---|---|---|
 | **Solana Pay** top-up | A spec-compliant `solana:` transfer request with a unique `reference` key, shown as a QR (scan it from a phone wallet) and as an **Open in wallet** deep link (Chrome on Android opens Phantom/Solflare). The app polls the reference, validates recipient and amount on-chain and only then shows *Payment received*. Used to fund the trip wallet before opening the vault, and to top up the vault during the trip. | **Real**, works with no key. Tested end to end on a local validator (`e2e/solana-pay.mjs`). |
-| **ElevenLabs** voice alerts | Spoken alerts in EN/ES: block charged, 80% of the cap, cap or daily cap reached, vault out of funds, top-up received, vault closed and refund. Off by default; 🔇/🔊 button in the header and a switch on the trip screen. | Pre-generated MP3s are made with `ELEVENLABS_API_KEY=... npm run voice` (the key is used only at build time and never reaches the browser). Until they are generated, the same phrases are spoken by the browser (Web Speech API). |
+| **ElevenLabs** voice alerts | Spoken alerts in EN/ES: block charged, 80% of the cap, cap or daily cap reached, vault out of funds, top-up received, vault closed and refund. Off by default; 🔇/🔊 button in the header and a switch on the trip screen. | **Included:** 16 pre-generated MP3s in `app/public/voice/` (Sarah in English, Matilda in Spanish, model `eleven_multilingual_v2`). They ship with the app; the ElevenLabs key is not in the browser. If a file is missing, the same phrases are spoken by the browser (Web Speech API). Regenerate with `ELEVENLABS_API_KEY=... npm run voice`. |
 | **Pollar** Google login | *Continue with Google* creates a Solana wallet with no seed phrase (Solana devnet in Pollar test mode) that can pay the trip wallet in one tap. | Needs `VITE_POLLAR_PUBLISHABLE_KEY` from [dashboard.pollar.xyz](https://dashboard.pollar.xyz) with Solana enabled. Without it the button is hidden and the SDK is not downloaded. |
 
 **Why Solana Pay pays the trip wallet and not the vault PDA directly:** the vault is a program account. A plain transfer into the PDA would not go through the program's `deposit` instruction, so the program would not account for it and the vault might not exist yet. The payment lands in the traveler's wallet on the device, and *Create vault* (or the automatic top-up on the trip screen) moves it into the vault with `deposit`. Pollar works the same way: its managed wallets can send SOL (`sendPayment`) but cannot sign our program's instructions.
@@ -188,7 +188,7 @@ cd android && ./gradlew assembleDebug
 | Per-country prices | **Mock**, not the tariffs of any provider |
 | “Top up with a QR in bolivianos” | **Simulated**. In production an on-ramp would convert Bs → USDC |
 | Solana Pay (QR + deep link) | **Real** transfer request and on-chain verification (devnet/localnet SOL) |
-| Voice alerts | **Real**. ElevenLabs MP3s once generated with a key, browser voice until then |
+| Voice alerts | **Real**. ElevenLabs MP3s (Sarah EN, Matilda ES) are included. The browser voice is only a fallback |
 | Google login (Pollar) | **Real** SDK integration, active only when `VITE_POLLAR_PUBLISHABLE_KEY` is set |
 | WhatsApp support | Demo button, no real phone number |
 | “No blockchain” mode | Everything happens in the browser, useful if you have no test SOL |
