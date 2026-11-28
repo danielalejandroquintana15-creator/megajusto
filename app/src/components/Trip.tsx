@@ -8,7 +8,13 @@ export function Trip() {
   const a = useApp()
   const { t, place } = useI18n()
   const { vault, dest, usedMB, prepaidMB, paused, charging, busy, error } = a
-  if (!vault || !a.esim) return <p className="text-sm text-slate-500">{t('trip.noVault')}</p>
+  if (!vault || !a.esim) return (
+    <div className="card space-y-3 p-6 text-center">
+      <p className="text-4xl">📶</p><p className="font-semibold">{t('trip.noVault')}</p>
+      <button className="btn-primary w-full" onClick={() => a.startSampleTrip()}>▶ {t('home.sample')}</button>
+      <button className="btn-ghost w-full" onClick={() => a.go('destinos')}>{t('trip.createVault')}</button>
+    </div>
+  )
   const left = Math.max(0, prepaidMB - usedMB)
   const prof = USAGE_PROFILES.find((p) => p.id === a.profileId)!
   const stalled = left <= 0.01 && (paused || charging)

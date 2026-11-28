@@ -14,10 +14,13 @@ const screenFromHash = (): Screen => {
   const h = (typeof location !== 'undefined' ? location.hash.replace(/^#\/?/, '') : '') as Screen
   return SCREENS.includes(h) ? h : 'inicio'
 }
-const setHash = (s: Screen) => {
+/** push = nueva entrada en el historial (el botón Atrás vuelve a la pantalla anterior). */
+const setHash = (s: Screen, mode: 'push' | 'replace' = 'push') => {
   if (typeof location === 'undefined') return
   const next = '#' + s
-  if (location.hash !== next) history.replaceState(null, '', next)
+  if (location.hash === next) return
+  if (mode === 'push') history.pushState(null, '', next)
+  else history.replaceState(null, '', next)
 }
 
 export type SignerMode = 'phantom' | 'demo' | 'local'
@@ -78,12 +81,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { isProgramDeployed().then(setProgramDeployed) }, [])
   useEffect(() => {
-    setHash(screenFromHash())
-    const onHash = () => setScreen(screenFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    setHash(screenFromHash(), 'replace')
+    const onNav = () => { setScreen(screenFromHash()); window.scrollTo({ top: 0 }) }
+    window.addEventListener('popstate', onNav)
+    window.addEventListener('hashchange', onNav)
+    return () => { window.removeEventListener('popstate', onNav); window.removeEventListener('hashchange', onNav) }
   }, [])
   const go = useCallback((s: Screen) => { setHash(s); setScreen(s); window.scrollTo({ top: 0 }) }, [])
+  // "Bienvenido de vuelta" solo tiene sentido después de un retiro
+  const hasReturned = receipts.some((r) => r.kind === 'retiro')
+  const shownScreen: Screen = screen === 'volver' && !hasReturned ? 'inicio' : screen
+  useEffect(() => { if (shownScreen !== screen) setHash(shownScreen, 'replace') }, [shownScreen, screen])
 
   const signer: UserSigner | null = useMemo(() => {
     if (signerMode === 'phantom' && wallet.publicKey && wallet.sendTransaction) {
@@ -235,7 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const resetTrip = () => { setBackend(null); setVault(null); setReceipts([]); setEsim(null); setUsedMB(0); setPrepaidMB(0); setPaused(null); go('inicio') }
 
   const value: Ctx = {
-    screen, go, dest, setDest, signerMode, setSignerMode, signer, programDeployed, backend, vault, receipts, busy, error, setError, esim,
+    screen: shownScreen, go, dest, setDest, signerMode, setSignerMode, signer, programDeployed, backend, vault, receipts, busy, error, setError, esim,
     usedMB, prepaidMB, profileId, setProfileId, speed, setSpeed, paused, charging, blockLamports,
     openVault, activateEsim, raiseCap, topUp, withdraw, resetTrip, refresh, startSampleTrip,
   }
