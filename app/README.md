@@ -11,15 +11,17 @@ npm run dev                          # http://localhost:5173, Solana devnet
 VITE_CLUSTER=localnet npm run dev    # against a local validator (see ../scripts/start-localnet.sh)
 npm run build                        # type-check + production build (dist/)
 npm run build:android                # web build for the Capacitor APK + cap sync
+ELEVENLABS_API_KEY=... npm run voice # generate the ElevenLabs voice alerts into public/voice/ (build time only)
 ```
 
 ## Test
 
 ```bash
-npm test               # unit tests: EN/ES dictionaries, destination names, roaming data
+npm test               # unit tests: EN/ES dictionaries, roaming data, voice phrases, Solana Pay URLs
 npm run lint           # oxlint
 npm run test:onchain   # program tests; needs solana-test-validator with the program loaded
 npm run test:e2e       # Playwright walk (../e2e/flow.mjs); set BASE and MODE, see that file
+cd ../e2e && npm run test:solana-pay   # Solana Pay end to end on localnet (a script pays the QR)
 ```
 
 ## Structure
@@ -31,13 +33,18 @@ npm run test:e2e       # Playwright walk (../e2e/flow.mjs); set BASE and MODE, s
 | `src/lib/program.ts` | Minimal client for the `megajusto_vault` program (instruction encoding, account decoding, error mapping) |
 | `src/lib/data.ts` | Destinations: mock eSIM prices; roaming rates from the Entel Bolivia Nov-2026 tariff |
 | `src/lib/proof.ts` | Real devnet transactions shown as proof while the app runs in simulation |
+| `src/lib/solanaPay.ts` | Solana Pay transfer request: URL encoding with a reference key, `findReferences`, `validateTransfer` |
+| `src/lib/voice.ts` | Voice alerts: ElevenLabs MP3s from `public/voice/` (see `manifest.json`), Web Speech fallback, mute state |
+| `src/lib/pollar.ts` | Optional Pollar Google login state; the SDK itself is lazy-loaded from `components/PollarBridge.tsx` |
 | `src/i18n/` | English (default) / Spanish dictionary, React context and the header toggle |
 | `src/components/` | One file per screen (Home, Destinations, Plan, Vault, Esim, Trip, Return) plus shared UI |
 
 ## Environment
 
 Optional `VITE_*` variables (no secrets): `VITE_CLUSTER` (`devnet` | `localnet`), `VITE_RPC_URL`, `VITE_PROGRAM_ID`,
-`VITE_TREASURY`, `VITE_BASE` (`/megajusto/` for GitHub Pages).
+`VITE_TREASURY`, `VITE_BASE` (`/megajusto/` for GitHub Pages), `VITE_POLLAR_PUBLISHABLE_KEY` (Pollar publishable key,
+enables *Continue with Google*). `ELEVENLABS_API_KEY` is **not** a `VITE_` variable: it is only read by
+`scripts/gen-voice.mjs` and must never be put in the front-end environment. See `.env.example`.
 
 ## Prototype limits
 
