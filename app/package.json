@@ -11,7 +11,8 @@
     "build:android": "tsc -b && VITE_BASE=./ VITE_CLUSTER=devnet vite build --outDir www-android --emptyOutDir && cap sync android",
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:onchain": "node ../anchor/tests-onchain.mjs",
-    "test:e2e": "cd ../e2e && npm test"
+    "test:e2e": "cd ../e2e && npm test",
+    "voice": "node scripts/gen-voice.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

@@ -1,0 +1,22 @@
+{
+  "en": {
+    "enabled": "Voice alerts on.",
+    "block": "Fifty megabytes charged.",
+    "cap80": "Heads up: you have used eighty percent of your trip cap.",
+    "capReached": "Trip cap reached. Your data is paused. Nobody can charge more without your permission.",
+    "dailyReached": "Today's cap reached. Your data is paused until tomorrow or until you allow more.",
+    "noFunds": "Your vault ran out of balance. Top up to keep browsing.",
+    "topup": "Top-up received. Your vault has more balance.",
+    "refund": "Vault closed. Your unused balance is back in your wallet."
+  },
+  "es": {
+    "enabled": "Avisos de voz activados.",
+    "block": "Cincuenta megas cobrados.",
+    "cap80": "Atención: usaste el ochenta por ciento de tu tope del viaje.",
+    "capReached": "Llegaste a tu tope del viaje. Tus datos están en pausa. Nadie puede cobrar más sin tu permiso.",
+    "dailyReached": "Llegaste a tu tope de hoy. Tus datos están en pausa hasta mañana o hasta que permitas más.",
+    "noFunds": "Se acabó el saldo de tu bóveda. Recarga para seguir navegando.",
+    "topup": "Recarga recibida. Tu bóveda tiene más saldo.",
+    "refund": "Bóveda cerrada. Tu saldo no usado volvió a tu wallet."
+  }
+}

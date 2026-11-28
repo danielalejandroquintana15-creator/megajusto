@@ -3,6 +3,7 @@ import { USAGE_PROFILES } from '../lib/data'
 import { useApp } from '../store'
 import { BlockGrid, DevnetProof, ModeBadge, Money, Progress, Receipts } from './ui'
 import { useI18n } from '../i18n'
+import { VoiceCard } from './Voice'
 
 export function Trip() {
   const a = useApp()
@@ -64,6 +65,7 @@ export function Trip() {
 
       </div>
       <div className="space-y-4">
+      <VoiceCard />
       <div className="card space-y-3 p-4">
         <p className="text-sm font-semibold">{t('trip.simulate')} <span className="font-normal text-slate-500">{t('trip.testData')}</span></p>
         <div className="grid grid-cols-3 gap-2">

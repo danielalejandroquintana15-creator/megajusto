@@ -2,6 +2,7 @@ import { CLUSTER } from './lib/config'
 import { useApp, type Screen } from './store'
 import { LangToggle, useI18n, type Key } from './i18n'
 import { Logo } from './components/ui'
+import { VoiceToggle } from './components/Voice'
 import { Home } from './components/Home'
 import { Destinations } from './components/Destinations'
 import { Plan } from './components/Plan'
@@ -37,6 +38,7 @@ export default function App() {
               ? <span className="chip whitespace-nowrap bg-amber-100 text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t('mode.sim.short')}</span>
               : <span className="chip whitespace-nowrap bg-violet-100 text-violet-800"><span className="h-1.5 w-1.5 rounded-full bg-violet-600" />Solana {CLUSTER}</span>}
           </span>
+          <VoiceToggle />
           <LangToggle />
         </div>
       </header>

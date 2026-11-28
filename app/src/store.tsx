@@ -8,6 +8,7 @@ import {
   type Backend, type Receipt, type UserSigner, type VaultState,
 } from './lib/backends'
 import { programErrorMessage } from './lib/program'
+import { announce } from './lib/voice'
 
 export type Screen = 'inicio' | 'destinos' | 'plan' | 'boveda' | 'esim' | 'viaje' | 'volver'
 const SCREENS: Screen[] = ['inicio', 'destinos', 'plan', 'boveda', 'esim', 'viaje', 'volver']
@@ -149,6 +150,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const st = useRef({ usedMB, prepaidMB, charging, paused, vault, backend, blockLamports })
   useLayoutEffect(() => { st.current = { usedMB, prepaidMB, charging, paused, vault, backend, blockLamports } })
 
+  /** Pausa + aviso de voz (solo al entrar en pausa). */
+  const pauseWith = useCallback((p: Exclude<PauseReason, null | 'error'>) => {
+    if (st.current.paused !== p) announce(p === 'cap' ? 'capReached' : p === 'daily' ? 'dailyReached' : 'noFunds')
+    st.current = { ...st.current, paused: p }
+    setPaused(p)
+  }, [])
+
   const chargeBlocks = useCallback(async (wanted: number) => {
     const { backend: b, vault: v, blockLamports: bl } = st.current
     if (!b || !v || st.current.charging) return
@@ -158,7 +166,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const roomFunds = v.availableLamports
     const fit = Math.floor(Math.min(roomTotal, roomDaily, roomFunds) / bl)
     if (fit < 1) {
-      setPaused(roomTotal < bl ? 'cap' : roomDaily < bl ? 'daily' : 'funds'); return
+      pauseWith(roomTotal < bl ? 'cap' : roomDaily < bl ? 'daily' : 'funds'); return
     }
     blocks = Math.min(blocks, fit)
     setCharging(true)
@@ -166,15 +174,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const r = await b.charge(blocks * bl, blocks)
       addReceipts([r])
       setPrepaidMB((p) => p + blocks * BLOCK_MB)
-      setVault(await b.state())
+      const after = await b.state()
+      setVault(after)
+      const crossed80 = v.capTotal > 0 && v.spentTotal < v.capTotal * 0.8 && after.spentTotal >= v.capTotal * 0.8
+      announce(crossed80 ? 'cap80' : 'block')
     } catch (e) {
       const m = programErrorMessage(e)
-      if (m === 'err.capTotal') setPaused('cap')
-      else if (m === 'err.capDaily') setPaused('daily')
-      else if (m === 'err.vaultFunds') setPaused('funds')
+      if (m === 'err.capTotal') pauseWith('cap')
+      else if (m === 'err.capDaily') pauseWith('daily')
+      else if (m === 'err.vaultFunds') pauseWith('funds')
       else { setPaused('error'); setError(m) }
     } finally { setCharging(false) }
-  }, [])
+  }, [pauseWith])
 
   const activateEsim = async () => {
     if (!esim) return
@@ -215,7 +226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const topUp = async (usdAmount: number) => {
     if (!backend) return
     setBusy('busy.topup'); setError(null)
-    try { const r = await backend.deposit(Math.round(usdAmount * LAMPORTS_PER_USD)); addReceipts([r]); setVault(await backend.state()); setPaused(null) }
+    try { const r = await backend.deposit(Math.round(usdAmount * LAMPORTS_PER_USD)); addReceipts([r]); setVault(await backend.state()); setPaused(null); announce('topup') }
     catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
   const withdraw = async () => {
@@ -226,6 +237,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const r = await backend.withdrawAll(); addReceipts(r)
       setVault(await backend.state())
       setEsim((e) => (e ? { ...e, activated: false } : e))
+      announce('refund')
       go('volver')
     } catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
