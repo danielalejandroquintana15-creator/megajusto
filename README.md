@@ -1,160 +1,161 @@
-> 🇬🇧 **English version of the app.** This branch (`english`) translates the whole UI (screens, toasts, errors, receipts, page title/meta) to English. Logic, program and on-chain behavior are identical to `main`.
+> This branch (`english`) is the English UI of MegaJusto. Logic, the on-chain program, and behavior are identical to `main`.
 
 # MegaJusto
 
-**Datos de viaje, paga solo lo que usas.**
+**Travel data, pay only for what you use.**
 
-Prototipo para el [Dev3pack Solana University Hackathon 2026](https://hack.dev3pack.xyz/) — sede Santa Cruz, Bolivia (entrega: 29 de noviembre de 2026).
+Prototype for the [Dev3pack Solana University Hackathon 2026](https://hack.dev3pack.xyz/) — Santa Cruz, Bolivia venue (deadline: November 29, 2026).
 
-**Autor:** Daniel Alejandro de la Quintana Amelunge, Karla Noelia Choque Temo, Fabio Andres Puma Menchaca, Gabriel Mamani Sandoval (UAGRM, Santa Cruz).
+**Authors:** Daniel Alejandro de la Quintana Amelunge, Karla Noelia Choque Temo, Fabio Andres Puma Menchaca, Gabriel Mamani Sandoval (UAGRM, Santa Cruz).
 
-[Demo en vivo](https://danielalejandroquintana15-creator.github.io/megajusto/) · [Programa en Solana devnet](https://explorer.solana.com/address/CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv?cluster=devnet)
+[Live demo](https://danielalejandroquintana15-creator.github.io/megajusto/) · [Program on Solana devnet](https://explorer.solana.com/address/CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv?cluster=devnet)
 
 ---
 
-## El problema
+## The problem
 
-Cuando viajas, la forma habitual de tener internet es comprar un paquete eSIM fijo (por ejemplo 10 GB). Si usas 5 GB, **pierdes los otros 5**. El roaming de la operadora sale todavía más caro. En Bolivia ya hay revendedores de eSIM que venden esos paquetes y cobran con QR en bolivianos, pero el modelo sigue siendo el mismo: pagas un bloque cerrado y no te devuelven lo que no usaste.
+When you travel, the usual way to get internet is to buy a fixed eSIM plan (for example 10 GB). If you use 5 GB, **you lose the other 5**. Carrier roaming is even more expensive. In Bolivia there are already eSIM resellers that sell those plans and charge with a QR in bolivianos, but the model is the same: you pay for a closed block and you do not get back what you did not use.
 
-## La solución
+## The solution
 
-MegaJusto es una **capa de pago por uso**:
+MegaJusto is a **pay-per-use layer**:
 
-1. Cargas saldo en una **bóveda on-chain en Solana** y fijas un **tope total** (y, si quieres, un **tope diario**).
-2. Activas tu eSIM (en este prototipo, **de prueba**: QR e ICCID simulados).
-3. A medida que navegas, la app cobra **micropagos automáticos por bloques de 50 MB**. El programa en Solana garantiza que **nunca se cobra más que tu tope ni más que tu saldo**, y que solo una llave autorizada puede cobrar.
-4. Si llegas al tope, los datos se **pausan** y la app te pide permiso para seguir.
-5. Al volver, **retiras el saldo no usado al instante**. Cada cobro queda como **recibo verificable** en el Solana Explorer.
+1. You load a balance into an **on-chain vault on Solana** and set a **total cap** (and, if you want, a **daily cap**).
+2. You activate your eSIM (in this prototype, a **test** one: simulated QR and ICCID).
+3. As you browse, the app charges **automatic micropayments in 50 MB blocks**. The Solana program guarantees that **you are never charged more than your cap or more than your balance**, and that only an authorized key can charge.
+4. If you reach the cap, data is **paused** and the app asks your permission to continue.
+5. When you are back, you **withdraw the unused balance instantly**. Every charge becomes a **verifiable receipt** in the Solana Explorer.
 
-**Modelo de negocio:** la empresa compra datos al por mayor y los revende por MB. El riesgo de los megas no usados se reparte entre muchos viajeros. También puede ser una capa que un revendedor existente sume a su producto, sin cambiar de proveedor. La blockchain puede quedar invisible: el viajero carga con QR en bolivianos (on-ramp simulado en este prototipo).
+**Business model:** the company buys data wholesale and resells it per MB. The risk of unused megabytes is shared across many travelers. It can also be a layer that an existing reseller adds to their product, without changing providers. The blockchain can stay invisible: the traveler tops up with a QR in bolivianos (a simulated on-ramp in this prototype).
 
 <p align="center">
-  <img src="docs/screenshots/01-inicio.png" width="280" alt="Pantalla de inicio de MegaJusto">
-  <img src="docs/screenshots/04-boveda.png" width="280" alt="Bóveda: saldo, tope y wallet demo en devnet">
+  <img src="docs/screenshots/01-inicio.png" width="280" alt="MegaJusto home screen">
+  <img src="docs/screenshots/04-boveda.png" width="280" alt="Vault: balance, cap, and demo wallet on devnet">
 </p>
 <p align="center">
-  <img src="docs/screenshots/06-consumo.png" width="280" alt="Consumo en vivo y recibos on-chain">
-  <img src="docs/screenshots/07-tope-alcanzado.png" width="280" alt="Datos en pausa al llegar al tope">
-  <img src="docs/screenshots/09-retiro.png" width="280" alt="Retiro del saldo no usado">
+  <img src="docs/screenshots/06-consumo.png" width="280" alt="Live usage and on-chain receipts">
+  <img src="docs/screenshots/07-tope-alcanzado.png" width="280" alt="Data paused when the cap is reached">
+  <img src="docs/screenshots/09-retiro.png" width="280" alt="Withdrawal of unused balance">
 </p>
 
-## Cómo funciona con Solana
+## How it works with Solana
 
-El programa Anchor `megajusto_vault` guarda el saldo en una cuenta PDA `["vault", user]`. El viajero deposita, fija los topes y autoriza una **llave de sesión** (en el prototipo vive en el navegador; en producción estaría en el backend del revendedor). Esa llave firma los micropagos **sin pedir una firma en Phantom cada 50 MB**, pero el programa limita lo que puede cobrar.
+The Anchor program `megajusto_vault` holds the balance in a PDA account `["vault", user]`. The traveler deposits, sets the caps, and authorizes a **session key** (in the prototype it lives in the browser; in production it would live on the reseller's backend). That key signs the micropayments **without asking for a Phantom signature every 50 MB**, but the program limits what it can charge.
 
-| Instrucción | Quién firma | Qué hace |
+| Instruction | Who signs | What it does |
 |---|---|---|
-| `initialize` | viajero | crea la bóveda, topes, tesorería y llave de cobro |
-| `deposit` | viajero | carga saldo |
-| `set_caps` | viajero | cambia los topes (“permitir seguir”) |
-| `charge` | llave de cobro | micropago a la tesorería; **falla** si supera tope o saldo |
-| `withdraw` / `close_vault` | viajero | retira lo no usado (al cerrar, también la renta) |
+| `initialize` | traveler | creates the vault, caps, treasury, and charging key |
+| `deposit` | traveler | loads a balance |
+| `set_caps` | traveler | changes the caps (“allow more”) |
+| `charge` | charging key | micropayment to the treasury; **fails** if it would exceed the cap or the balance |
+| `withdraw` / `close_vault` | traveler | withdraws what was not used (on close, the rent too) |
 
-**Programa en devnet**
+**Program on devnet**
 
 - Program ID: [`CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv`](https://explorer.solana.com/address/CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv?cluster=devnet)
-- Transacción de deploy: [`4GkcuPvs…HbhY`](https://explorer.solana.com/tx/4GkcuPvsAuvPGPuSBovMW5iwCuWiTJSUpXjcpbusES4xtVv8MuF1bzZaSJjnyNRHs5qqmv7K1zdabUPJHyJHbhY?cluster=devnet)
-- Tesorería (recibe los micropagos): `J7mSwyU233XbrofcPXcd46Fj5U4UuAz2va42htAZXyoe`
+- Deploy transaction: [`4GkcuPvs…HbhY`](https://explorer.solana.com/tx/4GkcuPvsAuvPGPuSBovMW5iwCuWiTJSUpXjcpbusES4xtVv8MuF1bzZaSJjnyNRHs5qqmv7K1zdabUPJHyJHbhY?cluster=devnet)
+- Treasury (receives the micropayments): `J7mSwyU233XbrofcPXcd46Fj5U4UuAz2va42htAZXyoe`
 
-La escala de la demo es **1 USD = 0.001 SOL de prueba**, para que unos pocos SOL de devnet alcancen. En producción el saldo sería USDC.
+The demo scale is **1 USD = 0.001 test SOL**, so a few devnet SOL are enough. In production the balance would be USDC.
 
-## Cómo probar la demo
+## How to try the demo
 
-**Sitio público:** [https://danielalejandroquintana15-creator.github.io/megajusto/](https://danielalejandroquintana15-creator.github.io/megajusto/)
+**Public site:** [https://danielalejandroquintana15-creator.github.io/megajusto/](https://danielalejandroquintana15-creator.github.io/megajusto/) (the live site is deployed from `main` and is in Spanish; this branch has the English UI).
 
-1. Entra y elige un destino (por ejemplo Brasil).
-2. En “Tu bóveda de viaje” deja **Modo demo** (no hace falta Phantom).
-3. El faucet RPC de devnet está **cerrado** (`requestAirdrop` responde HTTP 410). Si tu wallet demo no tiene SOL de prueba:
-   - copia la dirección, pide SOL en [faucet.solana.com](https://faucet.solana.com) y espera a que aparezca el saldo, **o**
-   - elige **Sin blockchain** para recorrer todo el flujo en una simulación local (los recibos se marcan como “simulado”).
-4. Crea la bóveda, instala la eSIM de prueba, simula el uso (hay un control para acelerar el tiempo), llega al tope, autoriza un poco más y retira el saldo al volver.
+1. Open the app and choose a destination (for example Brazil).
+2. On “Your trip vault” leave **Demo mode** (you do not need Phantom).
+3. The devnet RPC faucet is **closed** (`requestAirdrop` returns HTTP 410). If your demo wallet has no test SOL:
+   - copy the address, request SOL at [faucet.solana.com](https://faucet.solana.com) and wait for the balance to appear, **or**
+   - choose **No blockchain** to walk through the whole flow in a local simulation (receipts are marked as “simulated”).
+4. Create the vault, install the test eSIM, simulate usage (there is a control to speed up time), reach the cap, authorize a little more, and withdraw the balance when you are back.
 
-También puedes conectar **Phantom** (red Devnet) si ya tienes SOL de prueba.
+You can also connect **Phantom** (Devnet) if you already have test SOL.
 
-## Cómo correrlo en tu máquina
+## How to run it on your machine
 
-Requisitos: Node 20+ (se probó con Node 24). Para la parte on-chain: Solana CLI (Agave 4.x) y Anchor 0.32.1.
+Requirements: Node 20+ (tested with Node 24). For the on-chain part: Solana CLI (Agave 4.x) and Anchor 0.32.1.
 
 ```bash
 git clone https://github.com/danielalejandroquintana15-creator/megajusto.git
-cd megajusto/app
+cd megajusto
+git checkout english
+cd app
 npm install
-npm run dev          # http://localhost:5173  (apunta a Solana devnet)
+npm run dev          # http://localhost:5173  (points to Solana devnet)
 ```
 
-**Demo completa contra un validador local** (programa real, airdrop ilimitado):
+**Full demo against a local validator** (real program, unlimited airdrop):
 
 ```bash
-./scripts/start-localnet.sh    # validador + programa + app en http://localhost:5174
+./scripts/start-localnet.sh    # validator + program + app at http://localhost:5174
 ```
 
-**Pruebas del programa en devnet** (necesitas una wallet local financiada en `~/.config/solana/id.json`; no subas esa llave):
+**On-chain program tests on devnet** (you need a funded local wallet at `~/.config/solana/id.json`; do not upload that key):
 
 ```bash
 node anchor/tests-onchain-devnet.mjs
 ```
 
-Variables opcionales en `app/.env` (no hay secretos; copia desde abajo):
+Optional variables in `app/.env` (there are no secrets; copy from below):
 
-| Variable | Por defecto |
+| Variable | Default |
 |---|---|
-| `VITE_CLUSTER` | `devnet` (o `localnet`) |
-| `VITE_RPC_URL` | RPC de ese cluster |
+| `VITE_CLUSTER` | `devnet` (or `localnet`) |
+| `VITE_RPC_URL` | RPC for that cluster |
 | `VITE_PROGRAM_ID` | `CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv` |
 | `VITE_TREASURY` | `J7mSwyU233XbrofcPXcd46Fj5U4UuAz2va42htAZXyoe` |
-| `VITE_BASE` | `/` (en GitHub Pages se construye con `/megajusto/`) |
+| `VITE_BASE` | `/` (on GitHub Pages it is built with `/megajusto/`) |
 
-## App Android (APK)
+## Android app (APK)
 
-Empaquetada con **Capacitor** (los archivos web van dentro del APK, base `./`, red devnet). Descarga el APK de la [última release](https://github.com/danielalejandroquintana15-creator/megajusto/releases/latest) (`MegaJusto-v0.1-debug.apk`), copia el archivo al teléfono y ábrelo; Android pedirá permitir **instalar apps de origen desconocido** para tu navegador o gestor de archivos.
+Packaged with **Capacitor** (the web files go inside the APK, base `./`, devnet). Download the APK from the [latest release](https://github.com/danielalejandroquintana15-creator/megajusto/releases/latest) (`MegaJusto-v0.1-debug.apk`), copy the file to your phone and open it; Android will ask you to allow **installing apps from unknown sources** for your browser or file manager.
 
-- Dentro del APK funcionan el **modo demo (wallet burner)** y la **simulación local**; las llamadas RPC a devnet usan el permiso de Internet.
-- No hay extensión de Phantom en un WebView. **Solana Mobile Wallet Adapter no está incluido** (pendiente).
-- Es un APK **debug** (firmado con la llave debug de Android), solo para pruebas.
+- Inside the APK, **demo mode (burner wallet)** and **local simulation** work; RPC calls to devnet use the Internet permission.
+- There is no Phantom extension in a WebView. **Solana Mobile Wallet Adapter is not included** (pending).
+- This is a **debug** APK (signed with the Android debug key), for testing only.
 
-Para reconstruirlo (JDK 21 y Android SDK):
+To rebuild it (JDK 21 and Android SDK):
 
 ```bash
 cd app && npm install
-npm run build:android            # build web (base ./) + cap sync
+npm run build:android            # web build (base ./) + cap sync
 cd android && ./gradlew assembleDebug
 # app/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Qué es real y qué es simulado
+## What is real and what is simulated
 
-| Parte | Estado |
+| Part | Status |
 |---|---|
-| Programa Anchor (bóveda, topes, cobros, retiro) | **Real**, desplegado y verificado en **devnet** |
-| Micropagos y recibos | **Reales** en devnet (y en localnet). Cada uno tiene enlace al Explorer |
-| Moneda | SOL de prueba, escala demo 1 USD = 0.001 SOL. En producción sería USDC. Bs a 6.96 por USD, referencial |
-| eSIM (QR, ICCID, LPA) | **Simulada**. No se conecta a una red real |
-| Consumo de datos | **Simulado**: perfiles (WhatsApp, navegación, mapas, redes, video) y control de velocidad |
-| Precios por país | **Mock**, no son tarifas de ningún proveedor |
-| “Cargar con QR en bolivianos” | **Simulado**. En producción un on-ramp convertiría Bs → USDC |
-| Soporte por WhatsApp | Botón de demostración, sin número real |
-| Modo “Sin blockchain” | Todo ocurre en el navegador, útil si no tienes SOL de prueba |
+| Anchor program (vault, caps, charges, withdrawal) | **Real**, deployed and verified on **devnet** |
+| Micropayments and receipts | **Real** on devnet (and on localnet). Each one has a link to the Explorer |
+| Currency | Test SOL, demo scale 1 USD = 0.001 SOL. In production it would be USDC. Bs at 6.96 per USD, for reference |
+| eSIM (QR, ICCID, LPA) | **Simulated**. It does not connect to a real network |
+| Data usage | **Simulated**: profiles (WhatsApp, browsing, maps, social, video) and a speed control |
+| Prices per country | **Mock**, not the rates of any provider |
+| “Top up with a QR in bolivianos” | **Simulated**. In production an on-ramp would convert Bs → USDC |
+| WhatsApp support | Demo button, no real number |
+| “No blockchain” mode | Everything happens in the browser, useful if you have no test SOL |
 
-## Arquitectura
+## Architecture
 
 ```
 app/          Vite + React 19 + Tailwind 4 + @solana/web3.js + wallet-adapter
-  lib/program.ts    cliente del programa (instrucciones + decodificación, sin IDL)
-  lib/backends.ts   tres backends con la misma interfaz:
-                      program → programa Anchor real
-                      escrow  → transferencias reales si el programa no está desplegado
-                      local   → simulación en el navegador
+  lib/program.ts    program client (instructions + decoding, no IDL)
+  lib/backends.ts   three backends with the same interface:
+                      program → real Anchor program
+                      escrow  → real transfers if the program is not deployed
+                      local   → in-browser simulation
 anchor/programs/megajusto_vault   Rust, Anchor 0.32.1
 ```
 
-Al abrir la bóveda, una sola transacción crea la cuenta, fija los topes, deposita y autoriza la llave de cobro.
+When you open the vault, a single transaction creates the account, sets the caps, deposits, and authorizes the charging key.
 
-## Camino por delante
+## Roadmap
 
-- Añadir Solana Mobile Wallet Adapter a la app Android y firmar un APK release.
-- Probar con Phantom en un celular o extensión real (el recorrido automático se hizo con una wallet demo).
-- Pasar de SOL de prueba a USDC (token SPL) y un on-ramp real Bs → USDC.
-- Backend con la API de un proveedor eSIM mayorista para leer el consumo verdadero.
-- Cobro proporcional del último bloque (hoy el bloque en curso se paga completo).
-- Sacar la llave de sesión del `localStorage` del navegador y dejarla en un backend.
-
+- Add Solana Mobile Wallet Adapter to the Android app and sign a release APK.
+- Test with Phantom on a real phone or extension (the automated walkthrough used a demo wallet).
+- Move from test SOL to USDC (SPL token) and a real Bs → USDC on-ramp.
+- A backend with a wholesale eSIM provider API to read real usage.
+- Pro-rate the charge for the last block (today the current block is paid in full).
+- Move the session key out of the browser `localStorage` and onto a backend.
