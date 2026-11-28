@@ -43,7 +43,10 @@ cd ../e2e && npm run test:solana-pay   # Solana Pay end to end on localnet (a sc
 
 Optional `VITE_*` variables (no secrets): `VITE_CLUSTER` (`devnet` | `localnet`), `VITE_RPC_URL`, `VITE_PROGRAM_ID`,
 `VITE_TREASURY`, `VITE_BASE` (`/megajusto/` for GitHub Pages), `VITE_POLLAR_PUBLISHABLE_KEY` (Pollar publishable key,
-enables *Continue with Google*). `ELEVENLABS_API_KEY` is **not** a `VITE_` variable: it is only read by
+enables *Continue with Google*). The GitHub Pages workflow reads it from the repository variable
+`VITE_POLLAR_PUBLISHABLE_KEY` (Settings > Secrets and variables > Actions > Variables); do not commit the value.
+In the Pollar dashboard, under Developers > Websites, add `http://localhost:5173` for local work and
+`https://danielalejandroquintana15-creator.github.io` for the live site (origin only, no path). `ELEVENLABS_API_KEY` is **not** a `VITE_` variable: it is only read by
 `scripts/gen-voice.mjs` and must never be put in the front-end environment. See `.env.example`.
 
 ## Prototype limits
