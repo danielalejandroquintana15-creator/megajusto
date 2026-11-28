@@ -1,1 +1,33 @@
-{ "generated": false, "files": [] }
+{
+  "generated": true,
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "voices": {
+    "en": {
+      "id": "EXAVITQu4vr4xnSDxMaL",
+      "name": "Sarah"
+    },
+    "es": {
+      "id": "XrExE9yKIg1WjnnlVkGX",
+      "name": "Matilda"
+    }
+  },
+  "files": [
+    "en/enabled.mp3",
+    "en/block.mp3",
+    "en/cap80.mp3",
+    "en/capReached.mp3",
+    "en/dailyReached.mp3",
+    "en/noFunds.mp3",
+    "en/topup.mp3",
+    "en/refund.mp3",
+    "es/enabled.mp3",
+    "es/block.mp3",
+    "es/cap80.mp3",
+    "es/capReached.mp3",
+    "es/dailyReached.mp3",
+    "es/noFunds.mp3",
+    "es/topup.mp3",
+    "es/refund.mp3"
+  ]
+}

@@ -5,7 +5,7 @@
  *
  *   ELEVENLABS_API_KEY=xxxx node scripts/gen-voice.mjs          # o: npm run voice
  *
- * Opcionales: ELEVENLABS_VOICE_ID (por defecto "George"), ELEVENLABS_VOICE_ID_ES,
+ * Opcionales: ELEVENLABS_VOICE_ID (por defecto Sarah, EXAVITQu4vr4xnSDxMaL), ELEVENLABS_VOICE_ID_ES (por defecto Matilda),
  * ELEVENLABS_MODEL (por defecto eleven_multilingual_v2), ELEVENLABS_API_BASE (para pruebas).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -24,7 +24,11 @@ if (!key) {
 }
 const base = process.env.ELEVENLABS_API_BASE ?? 'https://api.elevenlabs.io'
 const model = process.env.ELEVENLABS_MODEL ?? 'eleven_multilingual_v2'
-const voiceFor = (lang) => (lang === 'es' && process.env.ELEVENLABS_VOICE_ID_ES) || process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb'
+// Voces premade (el plan gratuito no puede usar voces de la biblioteca por API).
+// EN: Sarah — madura, calmada y clara. ES: Matilda — profesional y con español verificado.
+const VOICES = { en: 'EXAVITQu4vr4xnSDxMaL', es: 'XrExE9yKIg1WjnnlVkGX' }
+const VOICE_NAMES = { en: 'Sarah', es: 'Matilda' }
+const voiceFor = (lang) => (lang === 'es' && process.env.ELEVENLABS_VOICE_ID_ES) || process.env.ELEVENLABS_VOICE_ID || VOICES[lang] || VOICES.en
 
 const files = []
 for (const [lang, events] of Object.entries(phrases)) {
@@ -33,7 +37,7 @@ for (const [lang, events] of Object.entries(phrases)) {
     const res = await fetch(`${base}/v1/text-to-speech/${voiceFor(lang)}?output_format=mp3_44100_128`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: model, voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+      body: JSON.stringify({ text, model_id: model, language_code: lang, voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
     })
     if (!res.ok) {
       console.error(`✗ ${lang}/${ev}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
@@ -45,5 +49,5 @@ for (const [lang, events] of Object.entries(phrases)) {
     console.log(`✓ ${lang}/${ev}.mp3 (${(buf.length / 1024).toFixed(1)} KB) — "${text}"`)
   }
 }
-await writeFile(join(out, 'manifest.json'), JSON.stringify({ generated: true, engine: 'elevenlabs', model, files }, null, 2) + '\n')
+await writeFile(join(out, 'manifest.json'), JSON.stringify({ generated: true, engine: 'elevenlabs', model, voices: { en: { id: voiceFor('en'), name: VOICE_NAMES.en }, es: { id: voiceFor('es'), name: VOICE_NAMES.es } }, files }, null, 2) + '\n')
 console.log(`Listo: ${files.length} audios en public/voice/. Haz commit de los MP3 (no contienen la llave).`)
