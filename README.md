@@ -156,6 +156,3 @@ Al abrir la bóveda, una sola transacción crea la cuenta, fija los topes, depos
 - Cobro proporcional del último bloque (hoy el bloque en curso se paga completo).
 - Sacar la llave de sesión del `localStorage` del navegador y dejarla en un backend.
 
-## Licencia y crédito
-
-Prototipo de código abierto para el hackathon, escrito por **Daniel De la Quintana**. Nombres que se consideraron: MegaJusto (elegido: “pagas lo justo”), GotaData y Yapa Data.
