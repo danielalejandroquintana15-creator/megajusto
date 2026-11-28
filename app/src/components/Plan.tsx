@@ -34,7 +34,7 @@ export function Plan() {
         <div className="space-y-2 text-sm">
           <Row label={t('plan.payg')} value={payg} highlight />
           <Row label={t('plan.fixed', { gb: d.fixedPack.gb, n: packs })} value={fixed} note={lost > 0 ? t('plan.lose', { gb: lost.toFixed(1) }) : undefined} />
-          <Row label={t('plan.roaming')} value={roaming} note={t('plan.reference')} />
+          <Row label={t('plan.roaming')} value={roaming} note={t(d.roamingSource === 'entel' ? 'plan.reference' : 'plan.estimate', { rate: `US$ ${d.roamingPerMB}` })} />
         </div>
         <p className="rounded-xl bg-emerald-50 p-3 text-center text-sm font-semibold text-emerald-800">{t('plan.save', { amount: usd(Math.max(0, fixed - payg)) })}</p>
       </div>
