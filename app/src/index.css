@@ -22,3 +22,7 @@ body { @apply bg-slate-50 text-ink antialiased; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium; }
 .wallet-adapter-button { border-radius: 0.75rem !important; height: 44px !important; font-size: 14px !important; }
 .wallet-adapter-button-trigger { background: linear-gradient(90deg, #9945ff, #14f195) !important; }
+
+@keyframes block-pop { 0% { transform: scale(.4); opacity: .2 } 70% { transform: scale(1.15) } 100% { transform: scale(1); opacity: 1 } }
+.block-pop { animation: block-pop .45s ease-out; }
+@media (prefers-reduced-motion: reduce) { .block-pop { animation: none; } }

@@ -112,3 +112,50 @@ export function DevnetProof({ compact = false }: { compact?: boolean }) {
     </div>
   )
 }
+
+/** Cada bloque de 50 MB como una celda: usada, en uso, prepagada o disponible hasta el tope. */
+export function BlockGrid() {
+  const { receipts, usedMB, vault, blockLamports } = useApp()
+  const { t } = useI18n()
+  if (!vault) return null
+  const charges = receipts.filter((r) => r.kind === 'cobro').slice().reverse()
+  const blocks: Receipt[] = []
+  for (const r of charges) for (let i = 0; i < (r.blocks ?? 1); i++) blocks.push(r)
+  const capBlocks = blockLamports > 0 ? Math.floor(vault.capTotal / blockLamports) : 0
+  const total = Math.min(Math.max(capBlocks, blocks.length), 120)
+  const usedFull = Math.floor(usedMB / BLOCK_MB)
+  const partial = (usedMB % BLOCK_MB) / BLOCK_MB
+  const cells = Array.from({ length: total }, (_, i) => i)
+  return (
+    <div className="card space-y-3 p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="font-semibold">{t('grid.title', { mb: BLOCK_MB })}</p>
+        <p className="text-xs text-slate-500">{t('grid.count', { n: blocks.length, cap: capBlocks })}</p>
+      </div>
+      <div className="grid grid-cols-10 gap-1.5" role="list" aria-label={t('grid.title', { mb: BLOCK_MB })}>
+        {cells.map((i) => {
+          const r = blocks[i]
+          const state = !r ? 'free' : i < usedFull ? 'used' : i === usedFull ? 'current' : 'prepaid'
+          const cls = state === 'used' ? 'bg-brand-600 border-brand-600' : state === 'current' ? 'border-brand-600 bg-white' : state === 'prepaid' ? 'border-violet-400 bg-violet-100' : 'border-dashed border-slate-300 bg-white'
+          const label = t('grid.cell.' + state, { n: i + 1 })
+          const inner = (
+            <span className={`relative block aspect-square overflow-hidden rounded-md border ${cls} ${i === blocks.length - 1 ? 'block-pop' : ''}`} title={label}>
+              {state === 'current' && <span className="absolute inset-x-0 bottom-0 bg-brand-500" style={{ height: `${Math.round(partial * 100)}%` }} />}
+            </span>
+          )
+          return r && !r.simulated && isBase58Sig(r.sig)
+            ? <a key={i} role="listitem" href={explorerTx(r.sig!)} target="_blank" rel="noreferrer" aria-label={label}>{inner}</a>
+            : <span key={i} role="listitem" aria-label={label}>{inner}</span>
+        })}
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+        <Legend cls="bg-brand-600 border-brand-600" txt={t('grid.used')} />
+        <Legend cls="border-brand-600 bg-gradient-to-t from-brand-500 from-50% to-white to-50%" txt={t('grid.current')} />
+        <Legend cls="border-violet-400 bg-violet-100" txt={t('grid.prepaid')} />
+        <Legend cls="border-dashed border-slate-300 bg-white" txt={t('grid.free')} />
+      </div>
+      <p className="text-[11px] text-slate-500">{t('grid.note')}</p>
+    </div>
+  )
+}
+const Legend = ({ cls, txt }: { cls: string; txt: string }) => <span className="flex items-center gap-1"><span className={`inline-block h-3 w-3 rounded-sm border ${cls}`} />{txt}</span>

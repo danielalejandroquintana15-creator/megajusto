@@ -1,7 +1,7 @@
 import { BLOCK_MB, LAMPORTS_PER_USD, explorerAddr, fmtMB, lamportsToUsd, usd } from '../lib/config'
 import { USAGE_PROFILES } from '../lib/data'
 import { useApp } from '../store'
-import { DevnetProof, ModeBadge, Money, Progress, Receipts } from './ui'
+import { BlockGrid, DevnetProof, ModeBadge, Money, Progress, Receipts } from './ui'
 import { useI18n } from '../i18n'
 
 export function Trip() {
@@ -57,6 +57,8 @@ export function Trip() {
         </div>
       )}
       {error && !paused && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{t(error)}</p>}
+
+      <BlockGrid />
 
       <div className="card space-y-3 p-4">
         <p className="text-sm font-semibold">{t('trip.simulate')} <span className="font-normal text-slate-400">{t('trip.testData')}</span></p>
