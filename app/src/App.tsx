@@ -19,7 +19,7 @@ const NAV: [Screen, string, Key][] = [
 ]
 
 export default function App() {
-  const { screen, go } = useApp()
+  const { screen, go, backend } = useApp()
   const { t } = useI18n()
   const [toast, setToast] = useState(false)
   const view = { inicio: <Home />, destinos: <Destinations />, plan: <Plan />, boveda: <Vault />, esim: <Esim />, viaje: <Trip />, volver: <Return /> }[screen]
@@ -28,7 +28,9 @@ export default function App() {
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-100 bg-white/90 px-4 py-3 backdrop-blur">
         <button onClick={() => go('inicio')} aria-label="MegaJusto"><Logo small /></button>
         <div className="flex items-center gap-2">
-          <span className="chip bg-violet-100 text-violet-800"><span className="h-1.5 w-1.5 rounded-full bg-violet-600" />Solana {CLUSTER}</span>
+          {backend?.kind === 'local'
+            ? <span className="chip bg-amber-100 text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t('mode.sim.short')}</span>
+            : <span className="chip bg-violet-100 text-violet-800"><span className="h-1.5 w-1.5 rounded-full bg-violet-600" />Solana {CLUSTER}</span>}
           <LangToggle />
         </div>
       </header>

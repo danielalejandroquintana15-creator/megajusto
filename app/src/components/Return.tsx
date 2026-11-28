@@ -1,10 +1,10 @@
 import { fmtMB, lamportsToUsd, usd, bob } from '../lib/config'
 import { useApp } from '../store'
-import { Receipts } from './ui'
+import { DevnetProof, Receipts } from './ui'
 import { useI18n } from '../i18n'
 
 export function Return() {
-  const { receipts, usedMB, dest, resetTrip } = useApp()
+  const { receipts, usedMB, dest, resetTrip, backend } = useApp()
   const { t, place } = useI18n()
   const paid = lamportsToUsd(receipts.filter((r) => r.kind === 'cobro').reduce((s, r) => s + r.lamports, 0))
   const refunded = lamportsToUsd(receipts.filter((r) => r.kind === 'retiro' && !r.feeRefund).reduce((s, r) => s + r.lamports, 0))
@@ -30,6 +30,7 @@ export function Return() {
         <p className="rounded-xl bg-emerald-50 p-3 text-center font-semibold text-emerald-800">{t('ret.saved', { amount: usd(Math.max(0, fixed - paid)) })}</p>
       </div>
       <div className="card p-4"><p className="mb-2 font-semibold">{t('ret.all')}</p><Receipts /></div>
+      {backend?.kind === 'local' && <DevnetProof />}
       <button className="btn-primary w-full" onClick={resetTrip}>{t('ret.again')}</button>
     </div>
   )

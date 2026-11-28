@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DESTINATIONS } from '../lib/data'
 import { useApp } from '../store'
 import { useI18n, type Key } from '../i18n'
-import { Section } from './ui'
+import { DevnetProof, Section } from './ui'
 
 const rows: string[][] = [
   ['home.row.payuse', 'home.v.blocks', '✗', '✗', '✗'],
@@ -21,7 +21,7 @@ const STEPS: [Key, Key][] = [
 const FAQ: [Key, Key][] = [['home.faq1.q', 'home.faq1.a'], ['home.faq2.q', 'home.faq2.a'], ['home.faq3.q', 'home.faq3.a'], ['home.faq4.q', 'home.faq4.a']]
 
 export function Home() {
-  const { go, setDest } = useApp()
+  const { go, setDest, startSampleTrip, busy } = useApp()
   const { t, place } = useI18n()
   const [q, setQ] = useState('')
   const ql = q.toLowerCase()
@@ -34,7 +34,12 @@ export function Home() {
         <span className="chip relative bg-white/15 text-white">{t('home.badge')}</span>
         <h1 className="relative mt-3 text-3xl font-extrabold leading-tight">{t('home.title1')}<br />{t('home.title2a')}<span className="text-emerald-200">{t('home.title2b')}</span>{t('home.title2c')}</h1>
         <p className="relative mt-2 text-sm text-emerald-50/90">{t('home.lead')}</p>
-        <div className="relative mt-5 rounded-2xl bg-white p-2 text-ink">
+        <button onClick={startSampleTrip} disabled={!!busy} className="relative mt-5 flex w-full flex-col items-center rounded-2xl bg-white px-4 py-3 text-ink shadow-md transition hover:bg-emerald-50 active:scale-[.99] disabled:opacity-60">
+          <span className="text-base font-extrabold text-brand-700">▶ {t('home.sample')}</span>
+          <span className="text-[11px] text-slate-500">{t('home.sample.s')}</span>
+        </button>
+        <a href="#devnet-proof" onClick={(e) => { e.preventDefault(); document.getElementById('devnet-proof')?.scrollIntoView({ behavior: 'smooth' }) }} className="relative mt-2 block text-center text-xs font-medium text-white underline">{t('home.proof')} ↓</a>
+        <div className="relative mt-4 rounded-2xl bg-white p-2 text-ink">
           <div className="flex items-center gap-2 px-2">
             <span aria-hidden>🔎</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('home.search')} aria-label={t('home.search')} className="w-full py-2 text-sm outline-none" />
@@ -92,6 +97,8 @@ export function Home() {
         <p className="text-sm font-semibold">{t('home.resellers.t')}</p>
         <p className="text-xs text-slate-600">{t('home.resellers.d')}</p>
       </div>
+
+      <DevnetProof />
 
       <Section title={t('home.faq')}>
         {FAQ.map(([qk, ak]) => (

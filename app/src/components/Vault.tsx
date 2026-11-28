@@ -6,7 +6,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { CLUSTER, LAMPORTS_PER_USD, PROGRAM_ID, SESSION_FEE_BUDGET_LAMPORTS, bob, explorerAddr, usd } from '../lib/config'
 import { getBurner, solBalance, tryAirdrop } from '../lib/backends'
 import { useApp, type SignerMode } from '../store'
-import { ModeBadge } from './ui'
+import { DevnetProof, ModeBadge } from './ui'
 import { useI18n } from '../i18n'
 
 type Method = 'phantom' | 'demo' | 'qr' | 'local'
@@ -15,7 +15,7 @@ export function Vault() {
   const { dest, go, openVault, busy, error, setError, setSignerMode, programDeployed } = useApp()
   const wallet = useWallet()
   const { t, place } = useI18n()
-  const [method, setMethod] = useState<Method>('demo')
+  const [method, setMethod] = useState<Method>('local')
   const [deposit, setDeposit] = useState(20)
   const [cap, setCap] = useState(10)
   const [daily, setDaily] = useState(4)
@@ -59,16 +59,15 @@ export function Vault() {
 
       <div className="card space-y-3 p-4">
         <p className="font-semibold">{t('vault.how')}</p>
-        <div className="grid grid-cols-2 gap-2">
+        <MethodButton id="local" ic="🚀" tk="vault.m.try" sk="vault.m.try.s" method={method} pick={(m) => { setMethod(m); setError(null) }} wide />
+        <p className="pt-1 text-xs font-medium text-slate-500">{t('vault.realOptions')}</p>
+        <div className="grid grid-cols-3 gap-2">
           {([
-            ['demo', '🧪', 'vault.m.demo', 'vault.m.demo.s'],
+            ['demo', '🧪', 'vault.m.devnet', 'vault.m.devnet.s'],
             ['phantom', '👻', 'vault.m.phantom', 'vault.m.phantom.s'],
             ['qr', '🇧🇴', 'vault.m.qr', 'vault.m.qr.s'],
-            ['local', '💻', 'vault.m.local', 'vault.m.local.s'],
           ] as const).map(([id, ic, tk, sk]) => (
-            <button key={id} onClick={() => { setMethod(id); setError(null) }} className={`rounded-xl border p-3 text-left transition ${method === id ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/20' : 'border-slate-200 bg-white'}`}>
-              <div className="text-xl">{ic}</div><p className="text-sm font-semibold">{t(tk)}</p><p className="text-[11px] text-slate-500">{t(sk)}</p>
-            </button>
+            <MethodButton key={id} id={id} ic={ic} tk={tk} sk={sk} method={method} pick={(m) => { setMethod(m); setError(null) }} />
           ))}
         </div>
 
@@ -112,6 +111,7 @@ export function Vault() {
         )}
       </div>
 
+      {method === 'local' && <DevnetProof compact />}
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{t(error)}</p>}
       <button className="btn-sol w-full py-4 text-base" disabled={!canSubmit || !!busy} onClick={submit}>{busy ? t(busy) : t('vault.submit', { amount: usd(deposit) })}</button>
       <p className="text-center text-xs text-slate-400">{t('vault.oneSig')}</p>
@@ -132,5 +132,16 @@ function Field({ label, hint, value, set }: { label: string; hint?: string; valu
         <input type="number" min={0} step={1} value={value} onChange={(e) => set(Math.max(0, Number(e.target.value)))} className="w-full bg-transparent px-2 py-2.5 text-lg font-semibold outline-none" />
       </div>
     </label>
+  )
+}
+
+function MethodButton({ id, ic, tk, sk, method, pick, wide }: { id: Method; ic: string; tk: string; sk: string; method: Method; pick: (m: Method) => void; wide?: boolean }) {
+  const { t } = useI18n()
+  const on = method === id
+  return (
+    <button onClick={() => pick(id)} aria-pressed={on} className={`rounded-xl border text-left transition ${wide ? 'flex w-full items-center gap-3 p-4' : 'p-2.5'} ${on ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/20' : 'border-slate-200 bg-white'}`}>
+      <div className={wide ? 'text-2xl' : 'text-lg'}>{ic}</div>
+      <div><p className={`${wide ? 'text-base' : 'text-xs'} font-semibold`}>{t(tk)}</p><p className="text-[11px] leading-tight text-slate-500">{t(sk)}</p></div>
+    </button>
   )
 }

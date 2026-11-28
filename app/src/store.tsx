@@ -48,6 +48,7 @@ interface Ctx {
   topUp: (usdAmount: number) => Promise<void>
   withdraw: () => Promise<void>
   resetTrip: () => void
+  startSampleTrip: () => Promise<void>
   refresh: () => Promise<void>
 }
 
@@ -217,12 +218,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
       go('volver')
     } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
   }
+  /** Viaje de ejemplo en 1 clic: Brasil, simulación local, US$ 20 de saldo y tope de US$ 5. */
+  const startSampleTrip = async () => {
+    const br = DESTINATIONS.find((d) => d.code === 'BR') ?? DESTINATIONS[0]
+    setDest(br); setSignerMode('local')
+    const b = localBackend()
+    setError(null); setBusy('busy.opening')
+    try {
+      const r = await b.open({ depositLamports: 20 * LAMPORTS_PER_USD, capTotal: 5 * LAMPORTS_PER_USD, dailyCap: 0 })
+      setReceipts(r.reverse()); setBackend(b); setVault(await b.state())
+      setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, activated: true, country: br.name })
+      setUsedMB(0); setPrepaidMB(0); setPaused(null); setProfileId('social'); setSpeed(30)
+      go('viaje')
+    } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+  }
   const resetTrip = () => { setBackend(null); setVault(null); setReceipts([]); setEsim(null); setUsedMB(0); setPrepaidMB(0); setPaused(null); go('inicio') }
 
   const value: Ctx = {
     screen, go, dest, setDest, signerMode, setSignerMode, signer, programDeployed, backend, vault, receipts, busy, error, setError, esim,
     usedMB, prepaidMB, profileId, setProfileId, speed, setSpeed, paused, charging, blockLamports,
-    openVault, activateEsim, raiseCap, topUp, withdraw, resetTrip, refresh,
+    openVault, activateEsim, raiseCap, topUp, withdraw, resetTrip, refresh, startSampleTrip,
   }
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

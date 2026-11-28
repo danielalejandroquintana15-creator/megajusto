@@ -3,6 +3,7 @@ import { BLOCK_MB, CLUSTER, explorerTx, lamportsToUsd, usd, bob } from '../lib/c
 import { isBase58Sig, type Receipt } from '../lib/backends'
 import { useApp } from '../store'
 import { useI18n } from '../i18n'
+import { DEVNET_PROGRAM, PROOF_TXS, devnetAddr, devnetTx } from '../lib/proof'
 
 export function Logo({ small = false }: { small?: boolean }) {
   return (
@@ -84,10 +85,30 @@ export function Receipts({ limit }: { limit?: number }) {
 }
 
 export function ModeBadge() {
-  const { backend, programDeployed } = useApp()
+  const { backend, programDeployed, signerMode } = useApp()
   const { t } = useI18n()
-  const k = backend?.kind
+  const k = backend?.kind ?? (signerMode === 'local' ? 'local' : undefined)
   const txt = k === 'program' ? t('mode.program') : k === 'escrow' ? t('mode.escrow') : k === 'local' ? t('mode.local') : programDeployed ? t('mode.ready', { cluster: CLUSTER }) : programDeployed === false ? t('mode.notDeployed') : '…'
   const col = k === 'local' ? 'bg-amber-100 text-amber-800' : k ? 'bg-violet-100 text-violet-800' : programDeployed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
   return <span className={`chip ${col}`}>{txt}</span>
+}
+
+/** Prueba on-chain real (devnet) para cuando la sesión es una simulación local. */
+export function DevnetProof({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n()
+  return (
+    <div id="devnet-proof" className="card space-y-2 border-violet-200 p-4">
+      <p className="font-semibold text-violet-900">🔗 {t('proof.title')}</p>
+      {!compact && <p className="text-xs text-slate-600">{t('proof.note')}</p>}
+      <ul className="divide-y divide-slate-100 text-sm">
+        {PROOF_TXS.map((p) => (
+          <li key={p.sig} className="flex items-center justify-between gap-2 py-1.5">
+            <span className="min-w-0"><span className="block truncate">{t(p.key)}</span><span className="block font-mono text-[10px] text-slate-500">{p.ix}</span></span>
+            <a className="shrink-0 font-mono text-xs text-violet-700 underline" href={devnetTx(p.sig)} target="_blank" rel="noreferrer">{p.sig.slice(0, 6)}…{p.sig.slice(-4)} ↗</a>
+          </li>
+        ))}
+      </ul>
+      <a className="block text-xs font-medium text-violet-700 underline" href={devnetAddr(DEVNET_PROGRAM)} target="_blank" rel="noreferrer">{t('proof.program', { id: DEVNET_PROGRAM.slice(0, 8) + '…' })}</a>
+    </div>
+  )
 }

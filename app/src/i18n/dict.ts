@@ -3,6 +3,24 @@
 export type Lang = 'en' | 'es'
 
 const en = {
+  // sample trip + proof
+  'home.sample': 'Try the sample trip',
+  'home.sample.s': '1 click · no wallet, no SOL · simulated data, real devnet proof',
+  'home.proof': 'See real devnet transactions',
+  'proof.title': 'Real on-chain proof (Solana devnet)',
+  'proof.note': 'This session is a simulation in your browser. These are real transactions of the same flow, executed by the deployed Anchor program:',
+  'proof.program': 'Program {id} on devnet ↗',
+  'proof.open': 'Vault opened: caps + deposit',
+  'proof.charge': '50 MB micropayment',
+  'proof.caps': 'Traveler raised the cap',
+  'proof.chargeAfter': 'Charge after the cap was raised',
+  'proof.close': 'Vault closed, unused balance returned',
+  'mode.sim.short': 'Simulation',
+  'vault.m.try': 'Try without wallet',
+  'vault.m.try.s': 'Simulation · no SOL needed',
+  'vault.m.devnet': 'Demo wallet (devnet)',
+  'vault.m.devnet.s': 'Real transactions · needs test SOL',
+  'vault.realOptions': 'Or use real devnet transactions:',
   // header / nav
   'nav.home': 'Home',
   'nav.destinations': 'Destinations',
@@ -242,6 +260,23 @@ const en = {
 export type Key = keyof typeof en
 
 const es: Record<Key, string> = {
+  'home.sample': 'Probar el viaje de ejemplo',
+  'home.sample.s': '1 clic · sin wallet ni SOL · datos simulados, prueba real en devnet',
+  'home.proof': 'Ver transacciones reales en devnet',
+  'proof.title': 'Prueba real on-chain (Solana devnet)',
+  'proof.note': 'Esta sesión es una simulación en tu navegador. Estas son transacciones reales del mismo flujo, ejecutadas por el programa Anchor desplegado:',
+  'proof.program': 'Programa {id} en devnet ↗',
+  'proof.open': 'Bóveda abierta: topes + depósito',
+  'proof.charge': 'Micropago de 50 MB',
+  'proof.caps': 'El viajero amplió su tope',
+  'proof.chargeAfter': 'Cobro después de ampliar el tope',
+  'proof.close': 'Bóveda cerrada, saldo no usado devuelto',
+  'mode.sim.short': 'Simulación',
+  'vault.m.try': 'Probar sin wallet',
+  'vault.m.try.s': 'Simulación · sin SOL',
+  'vault.m.devnet': 'Wallet demo (devnet)',
+  'vault.m.devnet.s': 'Transacciones reales · requiere SOL de prueba',
+  'vault.realOptions': 'O usa transacciones reales en devnet:',
   'nav.home': 'Inicio',
   'nav.destinations': 'Destinos',
   'nav.esims': 'Mis eSIMs',
