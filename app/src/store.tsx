@@ -4,7 +4,7 @@ import type { Keypair, Transaction } from '@solana/web3.js'
 import { BLOCK_MB, LAMPORTS_PER_USD } from './lib/config'
 import { DESTINATIONS, USAGE_PROFILES, blockPriceUsd, type Destination } from './lib/data'
 import {
-  burnerSigner, confirm, connection, escrowBackend, getBurner, isProgramDeployed, localBackend, programBackend,
+  burnerSigner, clearLocalSimulation, confirm, connection, escrowBackend, getBurner, isProgramDeployed, localBackend, programBackend,
   type Backend, type Receipt, type UserSigner, type VaultState,
 } from './lib/backends'
 
@@ -80,6 +80,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [charging, setCharging] = useState(false)
 
   useEffect(() => { isProgramDeployed().then(setProgramDeployed) }, [])
+  // Una recarga pierde el viaje en memoria: limpiar también el saldo simulado para no dejarlo huérfano.
+  useEffect(() => { clearLocalSimulation() }, [])
   useEffect(() => {
     setHash(screenFromHash(), 'replace')
     const onNav = () => { setScreen(screenFromHash()); window.scrollTo({ top: 0 }) }

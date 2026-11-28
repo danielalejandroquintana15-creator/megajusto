@@ -258,6 +258,9 @@ export function escrowBackend(user: UserSigner): Backend {
 }
 
 // =============== 3) Simulación local (sin blockchain) ===============
+/** Borra el estado de una simulación previa (el estado de la UI no sobrevive a una recarga). */
+export const clearLocalSimulation = () => { try { localStorage.removeItem('mj_local') } catch { /* sin storage */ } }
+
 export function localBackend(): Backend {
   const caps = clientCaps('mj_local')
   const delay = () => new Promise((r) => setTimeout(r, 350))
@@ -265,7 +268,9 @@ export function localBackend(): Backend {
     kind: 'local',
     async open(p) {
       await delay()
-      const s = caps.load(); s.capTotal = s.spentTotal + p.capTotal; s.dailyCap = p.dailyCap; s.balance += p.depositLamports; caps.save(s)
+      // Cada simulación empieza de cero: no arrastra saldo de una sesión anterior.
+      caps.reset()
+      const s = caps.load(); s.capTotal = p.capTotal; s.dailyCap = p.dailyCap; s.balance = p.depositLamports; caps.save(s)
       return [{ id: rid(), sig: fakeSig(), kind: 'apertura', label: 'rc.open.local', lamports: p.depositLamports, time: Date.now(), simulated: true }]
     },
     async charge(lamports, blocks) {
