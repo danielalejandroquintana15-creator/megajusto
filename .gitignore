@@ -30,3 +30,4 @@ anchor-keys/
 .DS_Store
 *.local
 .vite/
+release/

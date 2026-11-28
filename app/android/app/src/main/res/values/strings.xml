@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MegaJusto</string>
+    <string name="title_activity_main">MegaJusto</string>
+    <string name="package_name">xyz.megajusto.app</string>
+    <string name="custom_url_scheme">xyz.megajusto.app</string>
+</resources>

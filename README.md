@@ -102,6 +102,23 @@ Variables opcionales en `app/.env` (no hay secretos; copia desde abajo):
 | `VITE_TREASURY` | `J7mSwyU233XbrofcPXcd46Fj5U4UuAz2va42htAZXyoe` |
 | `VITE_BASE` | `/` (en GitHub Pages se construye con `/megajusto/`) |
 
+## App Android (APK)
+
+Empaquetada con **Capacitor** (los archivos web van dentro del APK, base `./`, red devnet). Descarga el APK de la [última release](https://github.com/danielalejandroquintana15-creator/megajusto/releases/latest) (`MegaJusto-v0.1-debug.apk`), copia el archivo al teléfono y ábrelo; Android pedirá permitir **instalar apps de origen desconocido** para tu navegador o gestor de archivos.
+
+- Dentro del APK funcionan el **modo demo (wallet burner)** y la **simulación local**; las llamadas RPC a devnet usan el permiso de Internet.
+- No hay extensión de Phantom en un WebView. **Solana Mobile Wallet Adapter no está incluido** (pendiente).
+- Es un APK **debug** (firmado con la llave debug de Android), solo para pruebas.
+
+Para reconstruirlo (JDK 21 y Android SDK):
+
+```bash
+cd app && npm install
+npm run build:android            # build web (base ./) + cap sync
+cd android && ./gradlew assembleDebug
+# app/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Qué es real y qué es simulado
 
 | Parte | Estado |
@@ -132,6 +149,7 @@ Al abrir la bóveda, una sola transacción crea la cuenta, fija los topes, depos
 
 ## Camino por delante
 
+- Añadir Solana Mobile Wallet Adapter a la app Android y firmar un APK release.
 - Probar con Phantom en un celular o extensión real (el recorrido automático se hizo con una wallet demo).
 - Pasar de SOL de prueba a USDC (token SPL) y un on-ramp real Bs → USDC.
 - Backend con la API de un proveedor eSIM mayorista para leer el consumo verdadero.
