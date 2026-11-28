@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node flow.mjs",
     "test:local": "MODE=local node flow.mjs",
-    "test:program": "MODE=program node flow.mjs"
+    "test:program": "MODE=program node flow.mjs",
+    "test:solana-pay": "node solana-pay.mjs"
   },
   "keywords": [],
   "author": "",
