@@ -7,6 +7,7 @@ import {
   burnerSigner, confirm, connection, escrowBackend, getBurner, isProgramDeployed, localBackend, programBackend,
   type Backend, type Receipt, type UserSigner, type VaultState,
 } from './lib/backends'
+import { L } from './i18n'
 
 export type Screen = 'inicio' | 'destinos' | 'plan' | 'boveda' | 'esim' | 'viaje' | 'volver'
 const SCREENS: Screen[] = ['inicio', 'destinos', 'plan', 'boveda', 'esim', 'viaje', 'volver']
@@ -116,17 +117,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (mode === 'local') b = localBackend()
     else {
       const s = signer
-      if (!s) { setError('Conecta una wallet primero'); return false }
+      if (!s) { setError(L('Conecta una wallet primero', 'Connect a wallet first')); return false }
       const deployed = await isProgramDeployed(); setProgramDeployed(deployed)
       b = deployed ? programBackend(s) : escrowBackend(s)
     }
-    setBusy('Abriendo tu bóveda…')
+    setBusy(L('Abriendo tu bóveda…', 'Opening your vault…'))
     try {
       const r = await b.open({ depositLamports: Math.round(depositUsd * LAMPORTS_PER_USD), capTotal: Math.round(capUsd * LAMPORTS_PER_USD), dailyCap: Math.round(dailyUsd * LAMPORTS_PER_USD) })
       addReceipts(r)
       setBackend(b)
       setVault(await b.state())
-      setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, activated: false, country: dest.name })
+      setEsim({ iccid: '8959' + rnd(15), lpa: L(`LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-TEST`), activated: false, country: dest.name })
       return true
     } catch (e) {
       setError(String((e as Error).message ?? e)); return false
@@ -157,9 +158,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setVault(await b.state())
     } catch (e) {
       const m = String((e as Error).message ?? e)
-      if (/tope total/.test(m)) setPaused('cap')
-      else if (/tope diario/.test(m)) setPaused('daily')
-      else if (/insuficiente/.test(m)) setPaused('funds')
+      // Se decide por el tipo del error (no por el texto), así funciona en cualquier idioma.
+      const kind = (e as { kind?: string | null }).kind
+      if (kind === 'cap') setPaused('cap')
+      else if (kind === 'daily') setPaused('daily')
+      else if (kind === 'funds') setPaused('funds')
       else { setPaused('error'); setError(m) }
     } finally { setCharging(false) }
   }, [])
@@ -193,7 +196,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const raiseCap = async (extraUsd: number) => {
     if (!backend || !vault) return
-    setBusy('Esperando tu autorización…'); setError(null)
+    setBusy(L('Esperando tu autorización…', 'Waiting for your authorization…')); setError(null)
     try {
       const extra = Math.round(extraUsd * LAMPORTS_PER_USD)
       const r = await backend.setCaps(vault.capTotal + extra, vault.dailyCap ? vault.dailyCap + extra : 0)
@@ -202,13 +205,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
   const topUp = async (usdAmount: number) => {
     if (!backend) return
-    setBusy('Recargando…'); setError(null)
+    setBusy(L('Recargando…', 'Topping up…')); setError(null)
     try { const r = await backend.deposit(Math.round(usdAmount * LAMPORTS_PER_USD)); addReceipts([r]); setVault(await backend.state()); setPaused(null) }
     catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
   }
   const withdraw = async () => {
     if (!backend) return
-    setBusy('Devolviendo tu saldo…'); setError(null)
+    setBusy(L('Devolviendo tu saldo…', 'Returning your balance…')); setError(null)
     try {
       setPaused(null)
       const r = await backend.withdrawAll(); addReceipts(r)

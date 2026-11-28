@@ -3,6 +3,7 @@
 import { PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.js'
 import { Buffer } from 'buffer'
 import { PROGRAM_ID } from './config'
+import { L } from '../i18n'
 
 const D = {
   initialize: [175, 175, 109, 31, 13, 152, 155, 237],
@@ -90,19 +91,29 @@ export function decodeVault(buf: Uint8Array): VaultAccount | null {
   return { user, chargeAuthority, treasury, capTotal, dailyCap, spentTotal, spentToday, dayIndex, blocksCharged }
 }
 
+/** Tipo de error de cobro, independiente del idioma (códigos Anchor 6000+ y errores de saldo). */
+export type ChargeErrorKind = 'cap' | 'daily' | 'funds'
+export function programErrorKind(e: unknown): ChargeErrorKind | null {
+  const s = String((e as { message?: string })?.message ?? e)
+  if (s.includes('0x1771')) return 'cap'
+  if (s.includes('0x1772')) return 'daily'
+  if (s.includes('0x1773') || /insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return 'funds'
+  return null
+}
+
 /** Traduce errores del programa (códigos Anchor 6000+) a mensajes en español. */
 export function programErrorMessage(e: unknown): string {
   const s = String((e as { message?: string })?.message ?? e)
   const map: Record<string, string> = {
-    '0x1770': 'Monto inválido',
-    '0x1771': 'Se alcanzó el tope total del viaje',
-    '0x1772': 'Se alcanzó el tope diario',
-    '0x1773': 'Saldo insuficiente en la bóveda',
-    '0x1774': 'El tope no puede ser menor a lo ya gastado',
-    '0x1775': 'Llave de cobro no autorizada',
+    '0x1770': L('Monto inválido', 'Invalid amount'),
+    '0x1771': L('Se alcanzó el tope total del viaje', 'Total trip cap reached'),
+    '0x1772': L('Se alcanzó el tope diario', 'Daily cap reached'),
+    '0x1773': L('Saldo insuficiente en la bóveda', 'Insufficient balance in the vault'),
+    '0x1774': L('El tope no puede ser menor a lo ya gastado', 'The cap cannot be lower than what was already spent'),
+    '0x1775': L('Llave de cobro no autorizada', 'Charging key not authorized'),
   }
   for (const k of Object.keys(map)) if (s.includes(k)) return map[k]
-  if (/User rejected/i.test(s)) return 'Firma cancelada en la wallet'
-  if (/insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return 'Saldo insuficiente en la wallet (SOL de prueba)'
+  if (/User rejected/i.test(s)) return L('Firma cancelada en la wallet', 'Signature cancelled in the wallet')
+  if (/insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return L('Saldo insuficiente en la wallet (SOL de prueba)', 'Insufficient balance in the wallet (test SOL)')
   return s.length > 180 ? s.slice(0, 180) + '…' : s
 }

@@ -3,19 +3,20 @@ import { BLOCK_MB, usd, bob } from '../lib/config'
 import { DESTINATIONS, blockPriceUsd } from '../lib/data'
 import { useApp } from '../store'
 import { Section } from './ui'
+import { L } from '../i18n'
 
 export function Destinations() {
   const { go, setDest } = useApp()
   const [q, setQ] = useState('')
-  const [region, setRegion] = useState('Todos')
-  const regions = ['Todos', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
-  const list = useMemo(() => DESTINATIONS.filter((d) => (region === 'Todos' || d.region === region) && d.name.toLowerCase().includes(q.toLowerCase())), [q, region])
+  const [region, setRegion] = useState('')
+  const regions = ['', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))]
+  const list = useMemo(() => DESTINATIONS.filter((d) => (region === '' || d.region === region) && d.name.toLowerCase().includes(q.toLowerCase())), [q, region])
   return (
-    <Section title="Destinos" subtitle="Precios de prueba (mock) · pago por uso en bloques de 50 MB">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar país o región" className="card w-full px-4 py-3 text-sm outline-none" />
+    <Section title={L("Destinos", "Destinations")} subtitle={L("Precios de prueba (mock) · pago por uso en bloques de 50 MB", "Test (mock) prices · pay per use in 50 MB blocks")}>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L("Buscar país o región", "Search country or region")} className="card w-full px-4 py-3 text-sm outline-none" />
       <div className="flex gap-2 overflow-x-auto pb-1">
         {regions.map((r) => (
-          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r}</button>
+          <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r || L('Todos', 'All')}</button>
         ))}
       </div>
       <div className="space-y-2">

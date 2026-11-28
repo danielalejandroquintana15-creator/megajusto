@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { CLUSTER, explorerTx, lamportsToUsd, usd, bob } from '../lib/config'
 import { isBase58Sig, type Receipt } from '../lib/backends'
 import { useApp } from '../store'
+import { L } from '../i18n'
 
 export function Logo({ small = false }: { small?: boolean }) {
   return (
@@ -48,7 +49,7 @@ const icon: Record<Receipt['kind'], string> = { apertura: '🔐', deposito: '➕
 export function Receipts({ limit }: { limit?: number }) {
   const { receipts } = useApp()
   const list = limit ? receipts.slice(0, limit) : receipts
-  if (!list.length) return <p className="text-sm text-slate-400">Aún no hay movimientos.</p>
+  if (!list.length) return <p className="text-sm text-slate-400">{L("Aún no hay movimientos.", "No activity yet.")}</p>
   return (
     <ul className="divide-y divide-slate-100">
       {list.map((r) => (
@@ -64,10 +65,10 @@ export function Receipts({ limit }: { limit?: number }) {
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span>{new Date(r.time).toLocaleTimeString('es-BO')}</span>
+              <span>{new Date(r.time).toLocaleTimeString(L('es-BO', 'en-US'))}</span>
               <span>·</span>
               {r.simulated || !isBase58Sig(r.sig) ? (
-                <span className="chip bg-amber-50 px-2 py-0 text-amber-700">simulado</span>
+                <span className="chip bg-amber-50 px-2 py-0 text-amber-700">{L("simulado", "simulated")}</span>
               ) : (
                 <a className="font-mono text-sol underline" href={explorerTx(r.sig!)} target="_blank" rel="noreferrer">
                   {r.sig!.slice(0, 6)}…{r.sig!.slice(-4)} ↗ {CLUSTER}
@@ -84,7 +85,7 @@ export function Receipts({ limit }: { limit?: number }) {
 export function ModeBadge() {
   const { backend, programDeployed } = useApp()
   const k = backend?.kind
-  const txt = k === 'program' ? 'Programa Anchor on-chain' : k === 'escrow' ? 'Escrow + transferencias reales' : k === 'local' ? 'Simulación local' : programDeployed ? 'Programa listo' : programDeployed === false ? 'Programa no desplegado' : '…'
+  const txt = k === 'program' ? L('Programa Anchor on-chain', 'On-chain Anchor program') : k === 'escrow' ? L('Escrow + transferencias reales', 'Escrow + real transfers') : k === 'local' ? L('Simulación local', 'Local simulation') : programDeployed ? L('Programa listo', 'Program ready') : programDeployed === false ? L('Programa no desplegado', 'Program not deployed') : '…'
   const col = k === 'local' ? 'bg-amber-100 text-amber-800' : k ? 'bg-violet-100 text-violet-800' : programDeployed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
   return <span className={`chip ${col}`}>{txt}</span>
 }
