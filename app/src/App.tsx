@@ -25,16 +25,18 @@ export default function App() {
   return (
     <div className="mx-auto min-h-screen max-w-md bg-slate-50 pb-28 md:max-w-lg lg:max-w-6xl lg:pb-12">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-100 bg-white/90 px-4 py-3 backdrop-blur">
-        <button onClick={() => go('inicio')} aria-label="MegaJusto"><Logo small /></button>
+        <button onClick={() => go('inicio')} aria-label="MegaJusto" className="shrink-0"><Logo small /></button>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map(([s, i, l]) => (
             <button key={s} onClick={() => go(s)} aria-current={isActive(s) ? 'page' : undefined} className={`rounded-full px-3 py-1.5 text-sm ${isActive(s) ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100'}`}><span aria-hidden>{i}</span> {t(l)}</button>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          {backend?.kind === 'local'
-            ? <span className="chip bg-amber-100 text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t('mode.sim.short')}</span>
-            : <span className="chip bg-violet-100 text-violet-800"><span className="h-1.5 w-1.5 rounded-full bg-violet-600" />Solana {CLUSTER}</span>}
+          <span className="hidden min-[360px]:block">
+            {backend?.kind === 'local'
+              ? <span className="chip whitespace-nowrap bg-amber-100 text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{t('mode.sim.short')}</span>
+              : <span className="chip whitespace-nowrap bg-violet-100 text-violet-800"><span className="h-1.5 w-1.5 rounded-full bg-violet-600" />Solana {CLUSTER}</span>}
+          </span>
           <LangToggle />
         </div>
       </header>
