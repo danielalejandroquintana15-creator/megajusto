@@ -8,6 +8,7 @@ import { getBurner, solBalance, tryAirdrop } from '../lib/backends'
 import { useApp, type SignerMode } from '../store'
 import { DevnetProof, ModeBadge } from './ui'
 import { SolanaPayBox } from './SolanaPay'
+import { PollarLogin } from './PollarLogin'
 import { useI18n } from '../i18n'
 
 type Method = 'phantom' | 'demo' | 'solpay' | 'qr' | 'local'
@@ -108,6 +109,7 @@ export function Vault() {
           <div className="space-y-2">
             <SolanaPayBox key={neededLamports} recipient={burner.publicKey} lamports={neededLamports} messageKey="sp.msg.fund"
               onPaid={async () => setBurnerBal(await solBalance(burner.publicKey))} />
+            <PollarLogin payTo={burner.publicKey.toBase58()} lamports={neededLamports} onPaid={async () => setBurnerBal(await solBalance(burner.publicKey))} />
             <p className="text-[11px] text-slate-500">{t('vault.solpayNote')}</p>
             <p className="text-[11px] text-slate-500">{t('vault.balance')}: <b>{burnerBal === null ? '…' : (burnerBal / LAMPORTS_PER_SOL).toFixed(4)} SOL</b> · <a href={explorerAddr(burner.publicKey.toBase58())} target="_blank" rel="noreferrer" className="font-mono text-sol underline">{burner.publicKey.toBase58().slice(0, 8)}…</a></p>
           </div>
