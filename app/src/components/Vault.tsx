@@ -7,9 +7,10 @@ import { CLUSTER, LAMPORTS_PER_USD, PROGRAM_ID, SESSION_FEE_BUDGET_LAMPORTS, bob
 import { getBurner, solBalance, tryAirdrop } from '../lib/backends'
 import { useApp, type SignerMode } from '../store'
 import { DevnetProof, ModeBadge } from './ui'
+import { SolanaPayBox } from './SolanaPay'
 import { useI18n } from '../i18n'
 
-type Method = 'phantom' | 'demo' | 'qr' | 'local'
+type Method = 'phantom' | 'demo' | 'solpay' | 'qr' | 'local'
 
 export function Vault() {
   const { dest, go, openVault, busy, error, setError, setSignerMode, programDeployed } = useApp()
@@ -35,15 +36,16 @@ export function Vault() {
   const neededLamports = deposit * LAMPORTS_PER_USD + SESSION_FEE_BUDGET_LAMPORTS + 3_000_000
   const burnerFunded = (burnerBal ?? 0) >= neededLamports
 
-  const effectiveMode: SignerMode = method === 'phantom' ? 'phantom' : method === 'demo' ? 'demo' : method === 'qr' ? (burnerFunded ? 'demo' : 'local') : 'local'
+  const effectiveMode: SignerMode = method === 'phantom' ? 'phantom' : method === 'demo' || method === 'solpay' ? 'demo' : method === 'qr' ? (burnerFunded ? 'demo' : 'local') : 'local'
   useEffect(() => { setSignerMode(effectiveMode) }, [effectiveMode, setSignerMode])
 
   const validation = deposit <= 0 ? t('val.deposit') : cap <= 0 ? t('val.cap')
     : method === 'phantom' && !wallet.connected ? t('val.phantom')
     : method === 'demo' && !burnerFunded ? t('val.demo', { sol: (neededLamports / LAMPORTS_PER_SOL).toFixed(3) })
     : method === 'qr' && !qrPaid ? t('val.qr')
+    : method === 'solpay' && !burnerFunded ? t('val.solpay')
     : daily > cap ? t('val.daily') : null
-  const canSubmit = deposit > 0 && cap > 0 && (method === 'phantom' ? wallet.connected : method === 'demo' ? burnerFunded : method === 'qr' ? qrPaid : true)
+  const canSubmit = deposit > 0 && cap > 0 && (method === 'phantom' ? wallet.connected : method === 'demo' || method === 'solpay' ? burnerFunded : method === 'qr' ? qrPaid : true)
 
   const submit = async () => { if (await openVault(deposit, cap, daily, effectiveMode)) go('esim') }
 
@@ -67,8 +69,9 @@ export function Vault() {
         <p className="font-semibold">{t('vault.how')}</p>
         <MethodButton id="local" ic="🚀" tk="vault.m.try" sk="vault.m.try.s" method={method} pick={(m) => { setMethod(m); setError(null) }} wide />
         <p className="pt-1 text-xs font-medium text-slate-500">{t('vault.realOptions')}</p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {([
+            ['solpay', '◎', 'vault.m.solpay', 'vault.m.solpay.s'],
             ['demo', '🧪', 'vault.m.devnet', 'vault.m.devnet.s'],
             ['phantom', '👻', 'vault.m.phantom', 'vault.m.phantom.s'],
             ['qr', '🇧🇴', 'vault.m.qr', 'vault.m.qr.s'],
@@ -98,6 +101,15 @@ export function Vault() {
             )}
             {airdropMsg && <p className="text-slate-600">{t(airdropMsg.msg, airdropMsg.vars)}</p>}
             {!burnerFunded && method === 'demo' && <button className="text-brand-700 underline" onClick={() => setMethod('local')}>{t('vault.noSol')}</button>}
+          </div>
+        )}
+
+        {method === 'solpay' && (
+          <div className="space-y-2">
+            <SolanaPayBox key={neededLamports} recipient={burner.publicKey} lamports={neededLamports} messageKey="sp.msg.fund"
+              onPaid={async () => setBurnerBal(await solBalance(burner.publicKey))} />
+            <p className="text-[11px] text-slate-500">{t('vault.solpayNote')}</p>
+            <p className="text-[11px] text-slate-500">{t('vault.balance')}: <b>{burnerBal === null ? '…' : (burnerBal / LAMPORTS_PER_SOL).toFixed(4)} SOL</b> · <a href={explorerAddr(burner.publicKey.toBase58())} target="_blank" rel="noreferrer" className="font-mono text-sol underline">{burner.publicKey.toBase58().slice(0, 8)}…</a></p>
           </div>
         )}
 

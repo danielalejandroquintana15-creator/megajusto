@@ -4,11 +4,16 @@ import { useApp } from '../store'
 import { BlockGrid, DevnetProof, ModeBadge, Money, Progress, Receipts } from './ui'
 import { useI18n } from '../i18n'
 import { VoiceCard } from './Voice'
+import { SolanaPayBox } from './SolanaPay'
+import { useState } from 'react'
 
 export function Trip() {
   const a = useApp()
   const { t, place } = useI18n()
   const { vault, dest, usedMB, prepaidMB, paused, charging, busy, error } = a
+  const [spOpen, setSpOpen] = useState(false)
+  const [spNote, setSpNote] = useState(false)
+  const canSolPay = a.backend && a.backend.kind !== 'local' && a.signerMode === 'demo' && a.signer
   if (!vault || !a.esim) return (
     <div className="card space-y-3 p-6 text-center">
       <p className="text-4xl">📶</p><h1 className="font-semibold">{t('trip.noVault')}</h1>
@@ -85,6 +90,17 @@ export function Trip() {
       <div className="card p-4"><p className="mb-2 font-semibold">{t('trip.receipts')}</p><Receipts limit={12} /></div>
 
       {a.backend?.kind === 'local' && <DevnetProof compact />}
+
+      {canSolPay && a.signer && (
+        <div className="card space-y-3 p-4">
+          <button className="btn-sol w-full py-2.5 text-sm" aria-expanded={spOpen} onClick={() => setSpOpen((o) => !o)}>◎ {t('trip.solpay', { amount: usd(5) })}</button>
+          {spOpen && (
+            <SolanaPayBox compact key={a.signer.publicKey.toBase58()} recipient={a.signer.publicKey} lamports={5 * LAMPORTS_PER_USD + 10_000} messageKey="sp.msg.topup"
+              onPaid={async () => { setSpNote(true); await a.topUp(5); setSpNote(false); setSpOpen(false) }} />
+          )}
+          {spNote && <p role="status" className="text-xs text-emerald-800">{t('trip.solpayDone')}</p>}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-ghost" disabled={!!busy} onClick={() => a.topUp(5)}>{t('trip.topupBtn', { amount: usd(5) })}</button>
