@@ -1,8 +1,32 @@
+# Dependencias y artefactos de build
 node_modules/
 app/dist/
+app/dist-ssr/
+dist/
+build/
+out/
+coverage/
+target/
 anchor/target/
+
+# Validador / ledgers locales
 .ledger-local/
 test-ledger/
-# Llaves de prueba (solo devnet/localnet). No subir a un repo público.
+test-ledger-*/
+
+# Secretos y llaves (NUNCA subir)
 anchor-keys/
+**/*keypair*.json
+**/*-keypair.json
+**/id.json
+**/.env
+**/.env.*
+!.env.example
+*.pem
+*.p12
+
+# Logs y SO
 *.log
+.DS_Store
+*.local
+.vite/

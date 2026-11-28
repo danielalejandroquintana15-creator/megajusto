@@ -6,7 +6,7 @@ import { useApp } from '../store'
 export function Logo({ small = false }: { small?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <img src="/favicon.svg" alt="" className={small ? 'h-6 w-6' : 'h-8 w-8'} />
+      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className={small ? 'h-6 w-6' : 'h-8 w-8'} />
       <span className={`font-extrabold tracking-tight ${small ? 'text-lg' : 'text-xl'}`}>
         Mega<span className="text-brand-600">Justo</span>
       </span>

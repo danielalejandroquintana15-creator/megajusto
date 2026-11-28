@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Despliega el programa en Solana devnet.
-# Requisito: ~3 SOL de devnet en la wallet de despliegue (faucet.solana.com, el faucet RPC está cerrado).
+# Requisito: ~1.07 SOL de renta del programa + margen para el buffer temporal y comisiones (~2.2 SOL de pico). El faucet RPC está cerrado; usar faucet.solana.com.
 set -e
 cd "$(dirname "$0")/.."
 source scripts/env.sh

@@ -9,6 +9,17 @@ import {
 } from './lib/backends'
 
 export type Screen = 'inicio' | 'destinos' | 'plan' | 'boveda' | 'esim' | 'viaje' | 'volver'
+const SCREENS: Screen[] = ['inicio', 'destinos', 'plan', 'boveda', 'esim', 'viaje', 'volver']
+const screenFromHash = (): Screen => {
+  const h = (typeof location !== 'undefined' ? location.hash.replace(/^#\/?/, '') : '') as Screen
+  return SCREENS.includes(h) ? h : 'inicio'
+}
+const setHash = (s: Screen) => {
+  if (typeof location === 'undefined') return
+  const next = '#' + s
+  if (location.hash !== next) history.replaceState(null, '', next)
+}
+
 export type SignerMode = 'phantom' | 'demo' | 'local'
 export type PauseReason = null | 'cap' | 'daily' | 'funds' | 'error'
 
@@ -47,7 +58,7 @@ const rnd = (n: number) => Array.from({ length: n }, () => Math.floor(Math.rando
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const wallet = useWallet()
-  const [screen, setScreen] = useState<Screen>('inicio')
+  const [screen, setScreen] = useState<Screen>(screenFromHash)
   const [dest, setDest] = useState<Destination>(DESTINATIONS[0])
   const [signerMode, setSignerMode] = useState<SignerMode | null>(null)
   const [programDeployed, setProgramDeployed] = useState<boolean | null>(null)
@@ -65,7 +76,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [charging, setCharging] = useState(false)
 
   useEffect(() => { isProgramDeployed().then(setProgramDeployed) }, [])
-  const go = useCallback((s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }) }, [])
+  useEffect(() => {
+    setHash(screenFromHash())
+    const onHash = () => setScreen(screenFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const go = useCallback((s: Screen) => { setHash(s); setScreen(s); window.scrollTo({ top: 0 }) }, [])
 
   const signer: UserSigner | null = useMemo(() => {
     if (signerMode === 'phantom' && wallet.publicKey && wallet.sendTransaction) {
