@@ -84,13 +84,13 @@ The demo scale is **1 USD = 0.001 SOL of test funds**, so a few devnet SOL are e
 
 **Public site:** [https://danielalejandroquintana15-creator.github.io/megajusto/](https://danielalejandroquintana15-creator.github.io/megajusto/)
 
-You can complete the flow in any of these ways:
+The app opens in **English** (switch to Spanish with the **EN/ES** toggle in the header). You can complete the flow in any of these ways:
 
-1. **Phantom on Devnet**, if you already have devnet SOL. Connect the wallet on the vault screen and sign the opening transaction.
-2. **Demo mode (burner wallet)** — no Phantom required. The in-app airdrop may fail: the public devnet RPC faucet is **closed** (`requestAirdrop` returns HTTP 410). Copy the demo address, request SOL at [faucet.solana.com](https://faucet.solana.com), wait for the balance to appear, then create the vault.
-3. **No-blockchain / local simulation** (“Sin blockchain”) — walks through the full product flow in the browser. Receipts are marked as “simulated”. Use this if you have no test SOL.
+1. **Try the sample trip** (one click on the home screen) or **Try without wallet** on the vault screen: a simulation in the browser, no wallet and no SOL needed. Receipts are marked "simulated", and the app lists the real devnet transactions below as on-chain proof.
+2. **Demo wallet (devnet)**: real transactions, no Phantom required. The in-app airdrop may fail because the public devnet RPC faucet is **closed** (`requestAirdrop` returns HTTP 410). Copy the demo address, request SOL at [faucet.solana.com](https://faucet.solana.com), wait for the balance to appear, then create the vault.
+3. **Phantom on Devnet**, if you already have devnet SOL. On Android Chrome the wallet list also offers **Mobile Wallet Adapter**.
 
-Typical path: pick a destination (for example Brazil) → set a deposit and caps → create the vault → install the test eSIM → simulate usage (there is a time-acceleration control) → hit the cap → authorize a little more → withdraw unused balance on return.
+Typical path: pick a destination (for example Brazil) → set a deposit and caps → create the vault → install the test eSIM → simulate usage (there is a time-acceleration control) and watch the 50 MB blocks fill up → hit the cap → authorize a little more → withdraw unused balance on return.
 
 **Verified program transactions on devnet** (all successful; times in America/La_Paz, 28 November 2026):
 
@@ -122,6 +122,14 @@ npm run dev          # http://localhost:5173  (points at Solana devnet)
 
 ```bash
 ./scripts/start-localnet.sh    # validator + program + app at http://localhost:5174
+```
+
+**Tests**:
+
+```bash
+cd app && npm test             # unit tests (i18n dictionaries, destination data)
+npm run test:onchain           # program tests against the local validator
+cd ../e2e && npm install && BASE=http://localhost:5174 MODE=program npm test   # Playwright end-to-end walk
 ```
 
 **On-chain program tests on devnet** (you need a funded local wallet at `~/.config/solana/id.json`; do not commit that key):
