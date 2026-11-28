@@ -1,0 +1,16 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+megajusto_vault = "CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv"
+
+[programs.localnet]
+megajusto_vault = "CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"

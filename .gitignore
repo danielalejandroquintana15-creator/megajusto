@@ -1,0 +1,8 @@
+node_modules/
+app/dist/
+anchor/target/
+.ledger-local/
+test-ledger/
+# Llaves de prueba (solo devnet/localnet). No subir a un repo público.
+anchor-keys/
+*.log
