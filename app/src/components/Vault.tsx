@@ -22,6 +22,7 @@ export function Vault() {
   const [burnerBal, setBurnerBal] = useState<number | null>(null)
   const [airdropMsg, setAirdropMsg] = useState<{ msg: string; vars?: Record<string, string | number> } | null>(null)
   const [qrPaid, setQrPaid] = useState(false)
+  const [qrStamp] = useState(() => Date.now()) // fijo: el QR no cambia en cada render
   const burner = getBurner()
 
   useEffect(() => {
@@ -37,6 +38,11 @@ export function Vault() {
   const effectiveMode: SignerMode = method === 'phantom' ? 'phantom' : method === 'demo' ? 'demo' : method === 'qr' ? (burnerFunded ? 'demo' : 'local') : 'local'
   useEffect(() => { setSignerMode(effectiveMode) }, [effectiveMode, setSignerMode])
 
+  const validation = deposit <= 0 ? t('val.deposit') : cap <= 0 ? t('val.cap')
+    : method === 'phantom' && !wallet.connected ? t('val.phantom')
+    : method === 'demo' && !burnerFunded ? t('val.demo', { sol: (neededLamports / LAMPORTS_PER_SOL).toFixed(3) })
+    : method === 'qr' && !qrPaid ? t('val.qr')
+    : daily > cap ? t('val.daily') : null
   const canSubmit = deposit > 0 && cap > 0 && (method === 'phantom' ? wallet.connected : method === 'demo' ? burnerFunded : method === 'qr' ? qrPaid : true)
 
   const submit = async () => { if (await openVault(deposit, cap, daily, effectiveMode)) go('esim') }
@@ -98,7 +104,7 @@ export function Vault() {
         {method === 'qr' && (
           <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 p-4 text-center">
             <p className="text-sm font-semibold">{t('vault.qrPay', { amount: bob(deposit) })}</p>
-            <QRCodeSVG value={`DEMO-QR-SIMPLE|MegaJusto|BOB|${(deposit * 6.96).toFixed(2)}|${Date.now()}`} size={150} />
+            <QRCodeSVG value={`DEMO-QR-SIMPLE|MegaJusto|BOB|${(deposit * 6.96).toFixed(2)}|${qrStamp}`} size={150} />
             <p className="text-[11px] text-slate-500">{t('vault.qrNote')}</p>
             {!qrPaid ? <button className="btn-ghost px-3 py-2 text-xs" onClick={() => setQrPaid(true)}>{t('vault.qrSim')}</button> : <p className="chip bg-emerald-100 text-emerald-800">{t('vault.qrPaid', { next: t(burnerFunded ? 'vault.qrPaidDemo' : 'vault.qrPaidLocal') })}</p>}
           </div>
@@ -112,6 +118,7 @@ export function Vault() {
       </div>
 
       {method === 'local' && <DevnetProof compact />}
+      {!busy && validation && <p role="status" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{validation}</p>}
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{t(error)}</p>}
       <button className="btn-sol w-full py-4 text-base" disabled={!canSubmit || !!busy} onClick={submit}>{busy ? t(busy) : t('vault.submit', { amount: usd(deposit) })}</button>
       <p className="text-center text-xs text-slate-400">{t('vault.oneSig')}</p>

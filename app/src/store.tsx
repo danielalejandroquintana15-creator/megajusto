@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useWallet } from '@solana/wallet-adapter-react'
 import type { Keypair, Transaction } from '@solana/web3.js'
 import { BLOCK_MB, LAMPORTS_PER_USD } from './lib/config'
@@ -7,6 +7,7 @@ import {
   burnerSigner, clearLocalSimulation, confirm, connection, escrowBackend, getBurner, isProgramDeployed, localBackend, programBackend,
   type Backend, type Receipt, type UserSigner, type VaultState,
 } from './lib/backends'
+import { programErrorMessage } from './lib/program'
 
 export type Screen = 'inicio' | 'destinos' | 'plan' | 'boveda' | 'esim' | 'viaje' | 'volver'
 const SCREENS: Screen[] = ['inicio', 'destinos', 'plan', 'boveda', 'esim', 'viaje', 'volver']
@@ -140,13 +141,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, activated: false, country: dest.name })
       return true
     } catch (e) {
-      setError(String((e as Error).message ?? e)); return false
+      setError(programErrorMessage(e)); return false
     } finally { setBusy(null) }
   }
 
   // ------- motor de micropagos -------
   const st = useRef({ usedMB, prepaidMB, charging, paused, vault, backend, blockLamports })
-  st.current = { usedMB, prepaidMB, charging, paused, vault, backend, blockLamports }
+  useLayoutEffect(() => { st.current = { usedMB, prepaidMB, charging, paused, vault, backend, blockLamports } })
 
   const chargeBlocks = useCallback(async (wanted: number) => {
     const { backend: b, vault: v, blockLamports: bl } = st.current
@@ -167,7 +168,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPrepaidMB((p) => p + blocks * BLOCK_MB)
       setVault(await b.state())
     } catch (e) {
-      const m = String((e as Error).message ?? e)
+      const m = programErrorMessage(e)
       if (m === 'err.capTotal') setPaused('cap')
       else if (m === 'err.capDaily') setPaused('daily')
       else if (m === 'err.vaultFunds') setPaused('funds')
@@ -209,13 +210,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const extra = Math.round(extraUsd * LAMPORTS_PER_USD)
       const r = await backend.setCaps(vault.capTotal + extra, vault.dailyCap ? vault.dailyCap + extra : 0)
       addReceipts([r]); setVault(await backend.state()); setPaused(null)
-    } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+    } catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
   const topUp = async (usdAmount: number) => {
     if (!backend) return
     setBusy('busy.topup'); setError(null)
     try { const r = await backend.deposit(Math.round(usdAmount * LAMPORTS_PER_USD)); addReceipts([r]); setVault(await backend.state()); setPaused(null) }
-    catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+    catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
   const withdraw = async () => {
     if (!backend) return
@@ -226,7 +227,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setVault(await backend.state())
       setEsim((e) => (e ? { ...e, activated: false } : e))
       go('volver')
-    } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+    } catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
   /** Viaje de ejemplo en 1 clic: Brasil, simulación local, US$ 20 de saldo y tope de US$ 5. */
   const startSampleTrip = async () => {
@@ -240,7 +241,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setEsim({ iccid: '8959' + rnd(15), lpa: `LPA:1$smdp.megajusto.test$MJ-${rnd(4)}-${rnd(4)}-PRUEBA`, activated: true, country: br.name })
       setUsedMB(0); setPrepaidMB(0); setPaused(null); setProfileId('social'); setSpeed(30)
       go('viaje')
-    } catch (e) { setError(String((e as Error).message ?? e)) } finally { setBusy(null) }
+    } catch (e) { setError(programErrorMessage(e)) } finally { setBusy(null) }
   }
   const resetTrip = () => { setBackend(null); setVault(null); setReceipts([]); setEsim(null); setUsedMB(0); setPrepaidMB(0); setPaused(null); go('inicio') }
 

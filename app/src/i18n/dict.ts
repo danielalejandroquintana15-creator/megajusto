@@ -28,8 +28,6 @@ const en = {
   'nav.usage': 'Usage',
   'lang.switch': 'Switch language',
   'lang.label': 'Language',
-  'support.label': 'Support (demo)',
-  'support.toast': 'WhatsApp support (demo only)',
   // home
   'home.badge': 'Dev3pack Hackathon · Solana',
   'home.title1': 'Data for your trip.',
@@ -255,6 +253,16 @@ const en = {
   'err.rateLimit': 'Airdrop limit reached. Try again in a few minutes, use faucet.solana.com or the local simulation.',
   'err.airdrop': 'Could not get test SOL: {msg}',
   'ok.airdrop': 'You received {sol} test SOL',
+  'err.rpcBusy': 'The Solana devnet RPC is busy (rate limit). Wait a few seconds and try again.',
+  'err.network': 'Could not reach the Solana network. Check your connection and try again.',
+  'err.expired': 'The transaction expired before it was confirmed. Please try again.',
+  'err.unknown': 'Something went wrong with the transaction. Try again, or use the simulation.',
+  'val.deposit': 'Enter a balance greater than 0.',
+  'val.cap': 'Set a trip cap greater than 0.',
+  'val.daily': 'The daily cap is higher than the trip cap, so the trip cap is what will stop spending.',
+  'val.phantom': 'Connect your wallet above to continue.',
+  'val.demo': 'Your demo wallet needs ≈ {sol} test SOL. Fund it, or use "Try without wallet".',
+  'val.qr': 'Tap "Simulate payment received" to continue.',
 }
 
 export type Key = keyof typeof en
@@ -283,8 +291,6 @@ const es: Record<Key, string> = {
   'nav.usage': 'Consumo',
   'lang.switch': 'Cambiar idioma',
   'lang.label': 'Idioma',
-  'support.label': 'Soporte (demo)',
-  'support.toast': 'Soporte por WhatsApp (solo demo)',
   'home.badge': 'Hackathon Dev3pack · Solana',
   'home.title1': 'Internet en tu viaje.',
   'home.title2a': 'Paga ',
@@ -499,6 +505,16 @@ const es: Record<Key, string> = {
   'err.rateLimit': 'Límite de airdrop alcanzado. Intenta en unos minutos, usa faucet.solana.com o la simulación local.',
   'err.airdrop': 'No se pudo obtener SOL de prueba: {msg}',
   'ok.airdrop': 'Recibiste {sol} SOL de prueba',
+  'err.rpcBusy': 'El RPC de Solana devnet está saturado (límite de uso). Espera unos segundos e intenta de nuevo.',
+  'err.network': 'No se pudo conectar con la red de Solana. Revisa tu conexión e intenta de nuevo.',
+  'err.expired': 'La transacción expiró antes de confirmarse. Intenta de nuevo.',
+  'err.unknown': 'Algo salió mal con la transacción. Intenta de nuevo o usa la simulación.',
+  'val.deposit': 'Ingresa un saldo mayor a 0.',
+  'val.cap': 'Pon un tope del viaje mayor a 0.',
+  'val.daily': 'El tope diario es mayor que el tope del viaje: lo que detendrá el gasto es el tope del viaje.',
+  'val.phantom': 'Conecta tu wallet arriba para continuar.',
+  'val.demo': 'Tu wallet demo necesita ≈ {sol} SOL de prueba. Cárgala o usa "Probar sin wallet".',
+  'val.qr': 'Toca "Simular pago recibido" para continuar.',
 }
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, es }

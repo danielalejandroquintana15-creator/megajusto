@@ -25,6 +25,13 @@ export function Destinations() {
           <button key={r} onClick={() => setRegion(r)} className={`chip shrink-0 ${region === r ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>{r === ALL ? t('dest.all') : place(r)}</button>
         ))}
       </div>
+      {list.length === 0 && (
+        <div className="card space-y-2 p-6 text-center text-sm text-slate-600">
+          <p className="text-3xl" aria-hidden>🧭</p>
+          <p>{t('dest.empty', { q })}</p>
+          <button className="btn-ghost px-3 py-2 text-xs" onClick={() => { setQ(''); setRegion(ALL) }}>{t('dest.clear')}</button>
+        </div>
+      )}
       <div className="space-y-2">
         {list.map((d) => (
           <button key={d.code} onClick={() => { setDest(d); go('plan') }} className="card flex w-full items-center gap-3 p-3 text-left hover:border-brand-500">

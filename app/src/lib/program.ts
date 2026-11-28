@@ -105,5 +105,10 @@ export function programErrorMessage(e: unknown): string {
   for (const k of Object.keys(map)) if (s.includes(k)) return map[k]
   if (/User rejected/i.test(s)) return 'err.rejected'
   if (/insufficient (funds|lamports)/i.test(s) || /0x1\b/.test(s)) return 'err.walletFunds'
-  return s.length > 180 ? s.slice(0, 180) + '…' : s
+  if (/429|too many requests|rate.?limit/i.test(s)) return 'err.rpcBusy'
+  if (/failed to fetch|networkerror|network request failed|ECONNREFUSED|fetch failed/i.test(s)) return 'err.network'
+  if (/blockhash not found|block height exceeded|expired|timed? ?out/i.test(s)) return 'err.expired'
+  if (/wallet not (connected|ready)|WalletNotConnected/i.test(s)) return 'err.connect'
+  console.warn('[MegaJusto] unmapped error:', s)
+  return 'err.unknown'
 }

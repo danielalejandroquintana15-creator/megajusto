@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { CLUSTER } from './lib/config'
 import { useApp, type Screen } from './store'
 import { LangToggle, useI18n, type Key } from './i18n'
@@ -21,7 +20,6 @@ const NAV: [Screen, string, Key][] = [
 export default function App() {
   const { screen, go, backend } = useApp()
   const { t } = useI18n()
-  const [toast, setToast] = useState(false)
   const view = { inicio: <Home />, destinos: <Destinations />, plan: <Plan />, boveda: <Vault />, esim: <Esim />, viaje: <Trip />, volver: <Return /> }[screen]
   return (
     <div className="mx-auto min-h-screen max-w-md bg-slate-50 pb-28 md:max-w-lg">
@@ -35,9 +33,6 @@ export default function App() {
         </div>
       </header>
       <main className="px-4 pt-4">{view}</main>
-
-      <button onClick={() => { setToast(true); setTimeout(() => setToast(false), 2500) }} className="fab fixed bottom-24 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg md:right-[calc(50%-15rem)]" aria-label={t('support.label')}>💬</button>
-      {toast && <div className="fixed bottom-40 left-1/2 z-30 -translate-x-1/2 rounded-xl bg-ink px-4 py-2 text-sm text-white shadow-lg">{t('support.toast')}</div>}
 
       <nav className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] md:max-w-lg">
         {NAV.map(([s, i, l]) => {
