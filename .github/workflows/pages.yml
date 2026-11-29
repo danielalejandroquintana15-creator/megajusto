@@ -30,6 +30,8 @@ jobs:
           VITE_CLUSTER: devnet
           VITE_BASE: /megajusto/
           VITE_PROGRAM_ID: CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv
+          # Llave publicable de Pollar (opcional). Se lee de una variable del repo, nunca se guarda en git.
+          VITE_POLLAR_PUBLISHABLE_KEY: ${{ vars.VITE_POLLAR_PUBLISHABLE_KEY }}
         run: |
           npm ci
           npm run build
