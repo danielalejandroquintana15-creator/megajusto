@@ -7,7 +7,7 @@ import {
   burnerSigner, clearLocalSimulation, confirm, connection, escrowBackend, getBurner, isProgramDeployed, localBackend, programBackend,
   type Backend, type Receipt, type UserSigner, type VaultState,
 } from './lib/backends'
-import { programErrorMessage } from './lib/program'
+import { programErrorKind, programErrorMessage } from './lib/program'
 import { announce } from './lib/voice'
 
 export type Screen = 'inicio' | 'destinos' | 'plan' | 'boveda' | 'esim' | 'viaje' | 'volver'
@@ -179,10 +179,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const crossed80 = v.capTotal > 0 && v.spentTotal < v.capTotal * 0.8 && after.spentTotal >= v.capTotal * 0.8
       announce(crossed80 ? 'cap80' : 'block')
     } catch (e) {
+      // Se decide por el tipo del error (no por el texto), así funciona en cualquier idioma.
       const m = programErrorMessage(e)
-      if (m === 'err.capTotal') pauseWith('cap')
-      else if (m === 'err.capDaily') pauseWith('daily')
-      else if (m === 'err.vaultFunds') pauseWith('funds')
+      const kind = programErrorKind(e)
+      if (kind === 'cap') pauseWith('cap')
+      else if (kind === 'daily') pauseWith('daily')
+      else if (kind === 'funds') pauseWith('funds')
       else { setPaused('error'); setError(m) }
     } finally { setCharging(false) }
   }, [pauseWith])

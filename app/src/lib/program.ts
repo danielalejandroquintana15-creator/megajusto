@@ -90,6 +90,8 @@ export function decodeVault(buf: Uint8Array): VaultAccount | null {
   return { user, chargeAuthority, treasury, capTotal, dailyCap, spentTotal, spentToday, dayIndex, blocksCharged }
 }
 
+export { programErrorKind, kindError, type ChargeErrorKind } from './errorKind'
+
 /** Traduce errores del programa (códigos Anchor 6000+) a claves i18n. */
 export function programErrorMessage(e: unknown): string {
   const s = String((e as { message?: string })?.message ?? e)

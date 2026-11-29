@@ -1,7 +1,7 @@
 import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from '@solana/web3.js'
 import { Buffer } from 'buffer'
 import { BLOCK_MB, PROGRAM_ID, RPC_URL, SESSION_FEE_BUDGET_LAMPORTS, TREASURY } from './config'
-import { decodeVault, ixCharge, ixCloseVault, ixDeposit, ixInitialize, ixSetCaps, ixSetChargeAuthority, programErrorMessage, vaultPda } from './program'
+import { decodeVault, ixCharge, ixCloseVault, ixDeposit, ixInitialize, ixSetCaps, ixSetChargeAuthority, kindError, programErrorKind, programErrorMessage, vaultPda } from './program'
 
 export const connection = new Connection(RPC_URL, 'confirmed')
 
@@ -146,7 +146,7 @@ async function refundSession(session: Keypair, to: PublicKey): Promise<Receipt |
 export function programBackend(user: UserSigner): Backend {
   const session = getSessionKey()
   const vault = vaultPda(user.publicKey)
-  const wrap = async <T,>(f: () => Promise<T>) => { try { return await f() } catch (e) { throw new Error(programErrorMessage(e)) } }
+  const wrap = async <T,>(f: () => Promise<T>) => { try { return await f() } catch (e) { throw kindError(programErrorMessage(e), programErrorKind(e)) } }
   return {
     kind: 'program',
     open: (p) => wrap(async () => {
@@ -205,9 +205,9 @@ function clientCaps(storeKey: string) {
     check(lamports: number) {
       const s = load()
       if (s.day !== today()) { s.day = today(); s.spentToday = 0 }
-      if (s.spentTotal + lamports > s.capTotal) throw new Error('err.capTotal')
-      if (s.dailyCap && s.spentToday + lamports > s.dailyCap) throw new Error('err.capDaily')
-      if (lamports > s.balance) throw new Error('err.vaultFunds')
+      if (s.spentTotal + lamports > s.capTotal) throw kindError('err.capTotal', 'cap')
+      if (s.dailyCap && s.spentToday + lamports > s.dailyCap) throw kindError('err.capDaily', 'daily')
+      if (lamports > s.balance) throw kindError('err.vaultFunds', 'funds')
       return s
     },
   }
@@ -224,7 +224,7 @@ export function escrowBackend(user: UserSigner): Backend {
       const s = caps.load()
       s.capTotal = s.spentTotal + p.capTotal; s.dailyCap = p.dailyCap
       const ixs = [...(await treasuryTopUpIx(user.publicKey)), SystemProgram.transfer({ fromPubkey: user.publicKey, toPubkey: session.publicKey, lamports: p.depositLamports + SESSION_FEE_BUDGET_LAMPORTS })]
-      const sig = await user.send(new Transaction().add(...ixs)).catch((e) => { throw new Error(programErrorMessage(e)) })
+      const sig = await user.send(new Transaction().add(...ixs)).catch((e) => { throw kindError(programErrorMessage(e), programErrorKind(e)) })
       s.balance += p.depositLamports; caps.save(s)
       return [{ id: rid(), sig, kind: 'apertura', label: 'rc.open.escrow', lamports: p.depositLamports, time: Date.now(), simulated: false }]
     },

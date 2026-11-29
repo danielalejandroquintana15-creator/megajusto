@@ -5,7 +5,11 @@ import { I18nCtx, LANG_STORE_KEY, initialLang, translate, useI18n, type Lang, ty
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(initialLang)
   const setLang = useCallback((l: Lang) => { setLangState(l); try { localStorage.setItem(LANG_STORE_KEY, l) } catch { /* sin storage */ } }, [])
-  useEffect(() => { document.documentElement.lang = lang === 'es' ? 'es-BO' : 'en' }, [lang])
+  useEffect(() => {
+    document.documentElement.lang = lang === 'es' ? 'es-BO' : 'en'
+    document.title = translate(lang, 'meta.title')
+    document.querySelector('meta[name="description"]')?.setAttribute('content', translate(lang, 'meta.desc'))
+  }, [lang])
   const value = useMemo<LangCtx>(() => ({
     lang, setLang,
     t: (key, vars) => translate(lang, key, vars),
