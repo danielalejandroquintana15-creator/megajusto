@@ -40,7 +40,6 @@ export function PollarLogin({ payTo, lamports, onPaid }: { payTo: string; lampor
         </div>
       )}
       {(msg || errText) && <p role="status" className={`text-[11px] ${msg?.ok ? 'text-emerald-800' : 'text-rose-700'}`}>{msg?.text ?? errText}{msg?.sig && <> · <a className="underline" href={explorerTx(msg.sig)} target="_blank" rel="noreferrer">tx ↗</a></>}</p>}
-      {!p.authenticated && p.error !== 'pollar.origin' && <p className="text-[11px] text-amber-800">{t('pollar.redirect', { origin })}</p>}
       <p className="text-[11px] text-slate-500">{t('pollar.note')}</p>
     </div>
   )
