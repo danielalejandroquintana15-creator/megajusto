@@ -45,8 +45,10 @@ Optional `VITE_*` variables (no secrets): `VITE_CLUSTER` (`devnet` | `localnet`)
 `VITE_TREASURY`, `VITE_BASE` (`/megajusto/` for GitHub Pages), `VITE_POLLAR_PUBLISHABLE_KEY` (Pollar publishable key,
 enables *Continue with Google*). The GitHub Pages workflow reads it from the repository variable
 `VITE_POLLAR_PUBLISHABLE_KEY` (Settings > Secrets and variables > Actions > Variables); do not commit the value.
-In the Pollar dashboard, under Developers > Websites, add `http://localhost:5173` for local work and
-`https://danielalejandroquintana15-creator.github.io` for the live site (origin only, no path). `ELEVENLABS_API_KEY` is **not** a `VITE_` variable: it is only read by
+In the Pollar dashboard, under Developers > Websites, add `http://localhost:5173` and
+`https://danielalejandroquintana15-creator.github.io` to **both** Allowed origins and Allowed redirect URIs
+(origin only, no path). Origins alone are not enough: an empty redirect-URI list refuses Google login with
+`APPLICATION_HAS_NO_REDIRECT_URIS`. `ELEVENLABS_API_KEY` is **not** a `VITE_` variable: it is only read by
 `scripts/gen-voice.mjs` and must never be put in the front-end environment. See `.env.example`.
 
 ## Prototype limits
