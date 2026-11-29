@@ -6,7 +6,7 @@ Dev3pack Global Solana Hackathon 2026, Bolivia station (Universidad NUR, Santa C
 
 [**Live demo**](https://danielalejandroquintana15-creator.github.io/megajusto/) · [Program on devnet](https://explorer.solana.com/address/CrkiEM7NE5sXBrd7yEBvHfnvUn7EJ32qgtwekDp4JxMv?cluster=devnet) · [Android APK](https://github.com/danielalejandroquintana15-creator/megajusto/releases/latest) · [Source](https://github.com/danielalejandroquintana15-creator/megajusto)
 
-Demo video: <link>
+**▶ Demo video (3 min): [youtu.be/cpVezTA9Szk](https://youtu.be/cpVezTA9Szk)**
 
 ---
 
