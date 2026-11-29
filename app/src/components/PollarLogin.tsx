@@ -1,21 +1,48 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { PublicKey } from '@solana/web3.js'
 import { getPollar, pollarEnabled, subscribePollar } from '../lib/pollar'
+import { pollarErrorFields } from '../lib/pollarError'
+import { waitForMinBalance } from '../lib/waitBalance'
+import { solBalance } from '../lib/backends'
 import { lamportsToSolString } from '../lib/solanaPay'
-import { explorerAddr, explorerTx } from '../lib/config'
+import { CLUSTER, explorerAddr, explorerTx } from '../lib/config'
 import { useI18n } from '../i18n'
 
 /**
  * "Continuar con Google" (Pollar). Devuelve null si no hay VITE_POLLAR_PUBLISHABLE_KEY.
- * La wallet Pollar paga con sendPayment (SOL) a la wallet de viaje; el programa no se toca desde Pollar.
+ * La wallet Pollar paga con sendPayment (SOL, monto en lamports) a la wallet de viaje; el programa no se toca desde Pollar.
  */
 export function PollarLogin({ payTo, lamports, onPaid }: { payTo: string; lamports: number; onPaid: () => void }) {
   const p = useSyncExternalStore(subscribePollar, getPollar, getPollar)
   const { t } = useI18n()
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ ok: boolean; text: string; sig?: string } | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [bal, setBal] = useState<number | null>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; hint?: string; sig?: string } | null>(null)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+
+  const refreshBal = async (addr: string) => {
+    try { const n = await solBalance(new PublicKey(addr)); setBal(n); return n }
+    catch { setBal(0); return 0 }
+  }
+  useEffect(() => {
+    if (!p.solAddress) return
+    let on = true
+    solBalance(new PublicKey(p.solAddress)).then((n) => { if (on) setBal(n) }).catch(() => { if (on) setBal(0) })
+    return () => { on = false }
+  }, [p.solAddress])
+
   if (!pollarEnabled) return null
   const origin = typeof location !== 'undefined' ? location.origin : ''
   const errText = p.error?.startsWith('pollar.') ? t(p.error, { origin }) : (p.error ? `${t('pollar.failed')} ${p.error}` : null)
+  const need = lamportsToSolString(lamports)
+  const fundsText = (haveLamports: number) => ({
+    ok: false as const,
+    text: t('pollar.funds', { have: lamportsToSolString(haveLamports), need }),
+    hint: t('pollar.fundsHint'),
+  })
+
   return (
     <div data-testid="pollar" data-status={p.status} data-error={p.error ?? ''} data-chains={p.chains.join(',')} className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
       <p className="text-xs font-semibold text-slate-600">{t('pollar.or')}</p>
@@ -25,21 +52,78 @@ export function PollarLogin({ payTo, lamports, onPaid }: { payTo: string; lampor
         </button>
       ) : (
         <div className="space-y-2 text-xs">
-          <p>{t('pollar.wallet')}: {p.solAddress
-            ? <a href={explorerAddr(p.solAddress)} target="_blank" rel="noreferrer" className="font-mono text-sol underline">{p.solAddress.slice(0, 6)}…{p.solAddress.slice(-4)}</a>
-            : <span className="text-slate-500">{t('pollar.creating')}</span>}</p>
+          <p>
+            {t('pollar.wallet')}:{' '}
+            {p.solAddress ? (
+              <>
+                <a href={explorerAddr(p.solAddress)} target="_blank" rel="noreferrer" className="break-all font-mono text-sol underline">{p.solAddress}</a>
+                {' · '}
+                <button className="underline" onClick={() => { navigator.clipboard?.writeText(p.solAddress!); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{t(copied ? 'sp.copied' : 'vault.copy')}</button>
+              </>
+            ) : <span className="text-slate-500">{t('pollar.creating')}</span>}
+          </p>
+          {p.solAddress && (
+            <p>{t('pollar.balance', { sol: bal === null ? '…' : lamportsToSolString(bal) })}
+              {CLUSTER === 'devnet' && bal !== null && bal < lamports && <> · <a className="underline" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com ↗</a></>}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             <button className="btn-sol flex-1 px-3 py-2 text-xs" disabled={!p.solAddress || busy} onClick={async () => {
+              if (!p.solAddress) return
               setBusy(true); setMsg(null)
-              try { const sig = await p.pay(payTo, lamports); setMsg({ ok: true, text: t('pollar.sent'), sig }); onPaid() }
-              catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
-              finally { setBusy(false) }
-            }}>{t(busy ? 'pollar.paying' : 'pollar.pay', { sol: lamportsToSolString(lamports) })}</button>
+              try {
+                const have = await refreshBal(p.solAddress)
+                if (have < lamports) { setMsg(fundsText(have)); return }
+                const trip = new PublicKey(payTo)
+                const before = await solBalance(trip).catch(() => 0)
+                const sig = await p.pay(payTo, lamports)
+                if (!alive.current) return
+                setMsg({ ok: true, text: t('pollar.sent'), sig })
+                const arrived = await waitForMinBalance(
+                  () => solBalance(trip),
+                  before + lamports,
+                  { intervalMs: 2000, timeoutMs: 45_000, cancelled: () => !alive.current },
+                )
+                if (!alive.current) return
+                if (arrived.ok) {
+                  setMsg({ ok: true, text: t('pollar.confirmed', { sol: lamportsToSolString(arrived.balance - before) }), sig })
+                  onPaid()
+                } else {
+                  setMsg({ ok: true, text: t('pollar.pending'), sig })
+                  // Sigue en segundo plano para no dejar el aviso colgado ni el botón bloqueado.
+                  void waitForMinBalance(
+                    () => solBalance(trip),
+                    before + lamports,
+                    { intervalMs: 3000, timeoutMs: 120_000, cancelled: () => !alive.current },
+                  ).then((late) => {
+                    if (late.ok && alive.current) {
+                      setMsg({ ok: true, text: t('pollar.confirmed', { sol: lamportsToSolString(late.balance - before) }), sig })
+                      onPaid()
+                    }
+                  })
+                }
+                await refreshBal(p.solAddress)
+              } catch (e) {
+                console.warn('[MegaJusto] Pollar payment failed', e)
+                const info = pollarErrorFields(e)
+                if (info.funds) {
+                  const haveNow = p.solAddress ? await refreshBal(p.solAddress) : (bal ?? 0)
+                  setMsg(fundsText(haveNow))
+                } else {
+                  setMsg({ ok: false, text: t('pollar.payFailed', { detail: info.details }) })
+                }
+              } finally { if (alive.current) setBusy(false) }
+            }}>{t(busy ? 'pollar.paying' : 'pollar.pay', { sol: need })}</button>
             <button className="btn-ghost px-3 py-2 text-xs" onClick={() => p.logout()}>{t('pollar.logout')}</button>
           </div>
         </div>
       )}
-      {(msg || errText) && <p role="status" className={`text-[11px] ${msg?.ok ? 'text-emerald-800' : 'text-rose-700'}`}>{msg?.text ?? errText}{msg?.sig && <> · <a className="underline" href={explorerTx(msg.sig)} target="_blank" rel="noreferrer">tx ↗</a></>}</p>}
+      {(msg || errText) && (
+        <p role="status" aria-live="polite" className={`text-[11px] ${msg?.ok ? 'text-emerald-800' : 'text-rose-700'}`}>
+          {msg?.text ?? errText}
+          {msg?.sig && <> · <a className="underline" href={explorerTx(msg.sig)} target="_blank" rel="noreferrer">tx ↗</a></>}
+          {msg?.hint && <span className="mt-1 block text-slate-600">{msg.hint}</span>}
+        </p>
+      )}
       <p className="text-[11px] text-slate-500">{t('pollar.note')}</p>
     </div>
   )

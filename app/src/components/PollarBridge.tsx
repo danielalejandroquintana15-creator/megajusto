@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { PollarProvider, usePollar } from '@pollar/react'
 import '@pollar/react/styles.css'
 import { POLLAR_KEY, setPollar, getPollar } from '../lib/pollar'
+import { pollarPayError } from '../lib/pollarError'
 
 function chainsOf(cfg: unknown): string[] {
   if (!cfg || typeof cfg !== 'object') return []
@@ -31,9 +32,18 @@ function Sync() {
       login: () => { if (getPollar().error === 'pollar.origin' || getPollar().error === 'pollar.config') return; setPollar({ error: null }); p.login({ provider: 'google' }) },
       logout: () => p.logout(),
       pay: async (destination, lamports) => {
-        const r = await p.sendPayment({ chain: 'SOLANA', destination, amount: String(Math.round(lamports)) })
-        if (r.status === 'success' || r.status === 'pending') return r.hash
-        throw new Error(r.status === 'error' ? (r.message ?? r.code ?? 'Pollar payment failed') : 'Pollar payment needs approval')
+        // Solana amount is integer lamports (SDK: omit mint for native SOL).
+        try {
+          const r = await p.sendPayment({ chain: 'SOLANA', destination, amount: String(Math.round(lamports)) })
+          if (r.status === 'success' || r.status === 'pending') return r.hash
+          console.warn('[MegaJusto] Pollar payment failed', r)
+          if (r.status === 'cosign_pending') throw pollarPayError({ details: 'Pollar payment needs approval', code: r.status })
+          throw pollarPayError(r)
+        } catch (e) {
+          if ((e as { name?: string }).name === 'PollarPayError') throw e
+          console.warn('[MegaJusto] Pollar payment failed', e)
+          throw pollarPayError(e)
+        }
       },
     })
   }, [p, sol?.address])
